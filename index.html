@@ -1,0 +1,3012 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Daten-Werkstatt</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* Stil wie die Gleichungs-Werkstatt (Mathe 8): Schieferblauer Kopfbalken, Fredoka/Nunito, Register-Leiste, farbige Stationskarten, Kästchenpapier. Bewusst nur helles Design.
+   Aufbau: Themenleiste (wird ergänzt) → Register je Thema: Info + Übungsstufen. */
+:root{
+  --ink:#1d2430; --muted:#4b5563; --line:#c5ccd6; --grid:#d3d9e2;
+  --page:#f3f5f8; --card:#ffffff; --slate:#1e293b; --slate2:#334155; --soft:#eef1f5;
+  --warn-bg:#fff7e6; --warn-bd:#c98a12;
+  --ok-bg:#e0f3e9; --ok-fg:#156443; --bad-bg:#fbe6e1; --bad-fg:#932f1c;
+  --lamp:#f5b700;
+  --lv:#334155; --lvsoft:#eef1f5;
+  --f-head:Fredoka, Nunito, "Segoe UI", sans-serif;
+  --f-body:Nunito, "Segoe UI", Arial, sans-serif;
+  color-scheme:light;
+}
+body{background:var(--page);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5}
+.wrap{max-width:1140px;margin:0 auto;padding-block:18px 48px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));display:flex;flex-direction:column}
+[hidden]{display:none!important}
+p{margin:0}
+h2,h3{margin:0;font-family:var(--f-head);font-weight:600;text-wrap:balance}
+h2{font-size:1.45rem;line-height:1.15}
+h3{font-size:1.1rem}
+.mono{font-family:var(--f-head);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.06em}
+
+/* Kopf */
+.hero{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;background:var(--slate);color:#fff;border-radius:16px;padding:22px 24px;margin-bottom:14px}
+.hero .eyebrow{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#cbd5e1}
+.hero h1{font-family:var(--f-head);font-weight:600;font-size:clamp(2rem,6vw,2.75rem);line-height:1.05;margin:4px 0 6px}
+.hero p{color:#e2e8f0;max-width:60ch}
+.hero .bits{flex:0 0 auto;font-family:var(--f-head);font-weight:600;font-size:1.05rem;line-height:1.25;color:#94a3b8;text-align:right;letter-spacing:.12em}
+.hero .bits b{color:var(--lamp);font-weight:600}
+@media (max-width:560px){.hero .bits{display:none}}
+
+/* Themenleiste */
+.topics{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.topics .lbl{margin-right:4px}
+.topic{font:inherit;font-weight:800;font-size:.92rem;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:6px 14px;cursor:pointer}
+.topic[aria-current="true"]{background:var(--slate);border-color:var(--slate);color:#fff}
+.topics .soon{color:var(--muted);font-size:.9rem;font-weight:700}
+
+/* Register */
+.tabs{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;padding-left:8px;position:relative;z-index:1}
+.tab{font:inherit;cursor:pointer;border:1.5px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;padding:8px 14px 9px;background:var(--tbg,#e5e9ef);color:var(--tfg,var(--ink));display:flex;flex-direction:column;text-align:left;margin-bottom:-1.5px}
+.tab b{font-family:var(--f-head);font-weight:600;font-size:1.02rem}
+.tab small{font-size:.78rem;font-weight:700;opacity:.85;font-variant-numeric:tabular-nums}
+.tab[aria-selected="true"]{background:var(--card);padding-bottom:12px;box-shadow:inset 0 4px 0 var(--tfg,var(--slate))}
+.tab:focus-visible,.btn:focus-visible,.bitbtn:focus-visible,input:focus-visible,.station:focus-visible,.topic:focus-visible,.lampcard:focus-visible{outline:3px solid var(--slate2);outline-offset:2px}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.view{display:flex;flex-direction:column;gap:18px;min-width:0}
+/* Unterregister */
+.subtabs{display:flex;flex-wrap:wrap;gap:8px;border-bottom:1.5px solid var(--line);padding-bottom:12px}
+.subtab{font:inherit;cursor:pointer;border:1.5px solid transparent;border-radius:10px;padding:7px 14px;background:var(--tbg);color:var(--tfg);display:flex;flex-direction:column;text-align:left;opacity:.8}
+.subtab b{font-family:var(--f-head);font-weight:600;font-size:1rem}
+.subtab small{font-size:.76rem;font-weight:700;font-variant-numeric:tabular-nums}
+.subtab:hover{opacity:1}
+.subtab[aria-selected="true"]{opacity:1;border-color:var(--tfg);box-shadow:inset 0 -3px 0 var(--tfg)}
+.subtab:focus-visible{outline:3px solid var(--slate2);outline-offset:2px}
+.tab{--tfg:#1e293b}
+[data-lv="info"]{--tbg:#e5e9ef;--tfg:#1e293b}
+[data-lv="1"]{--tbg:#e4edfb;--tfg:#1a4a99}
+[data-lv="2"]{--tbg:#e0f3e9;--tfg:#156443}
+[data-lv="3"]{--tbg:#fbe6e1;--tfg:#932f1c}
+[data-lv="disc"]{--tbg:#fbefd6;--tfg:#7a5200}
+
+/* Barcode & QR */
+.qrsvg{display:block;max-width:100%;height:auto;margin:0 auto;background:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:6px}
+.legend button{font:inherit;font-size:.88rem;font-weight:800;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.legend button i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.legend button[aria-pressed="true"]{border-color:var(--slate2);box-shadow:inset 0 0 0 1.5px var(--slate2)}
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.part{border-radius:10px;padding:10px 12px;background:var(--soft);display:flex;flex-direction:column;gap:2px}
+.part b{display:flex;align-items:center;gap:6px}
+.part b i{width:12px;height:12px;border-radius:3px;display:inline-block;flex:none}
+.cmp{border-collapse:collapse;width:100%;font-size:.95rem}
+.cmp th,.cmp td{border:1px solid #aeb7c4;padding:6px 10px;text-align:left;vertical-align:top}
+.cmp thead th{background:var(--soft)}
+.assign{display:flex;flex-direction:column;gap:8px}
+.assign label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.assign .pin{display:inline-flex;width:28px;height:28px;border-radius:50%;background:var(--lv);color:#fff;font-weight:800;align-items:center;justify-content:center;flex:none}
+.assign select{font:inherit;font-weight:700;border:2px solid var(--lv);border-radius:9px;padding:7px 10px;background:#fff;color:var(--ink);flex:1 1 220px;min-width:0}
+.assign select.ok{border-color:var(--ok-fg);background:var(--ok-bg)}
+.assign select.bad{border-color:var(--bad-fg);background:var(--bad-bg)}
+.tf{display:flex;flex-direction:column;gap:8px}
+.tfrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff}
+.tfrow p{flex:1 1 260px;min-width:0}
+.tfrow .seg button{padding:6px 12px}
+.tfrow.ok{border-color:var(--ok-fg);background:var(--ok-bg)}
+.tfrow.bad{border-color:var(--bad-fg);background:var(--bad-bg)}
+.tfrow .why{flex-basis:100%;font-size:.9rem;color:var(--muted)}
+.eanwrap{display:flex;justify-content:center;background:#fff;border-radius:8px;padding:8px}
+.labin{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+.labin textarea{font:inherit;font-family:var(--f-head);font-weight:500;font-size:1.05rem;border:2px solid var(--lv);border-radius:10px;padding:8px 10px;flex:1 1 100%;min-height:64px;resize:vertical;box-sizing:border-box}
+.btab.pz th,.btab.pz td{min-width:38px}
+.btab.pz th[scope="row"]{min-width:0}
+@media (max-width:520px){.btab.pz th,.btab.pz td{min-width:28px}}
+.stat{font-family:var(--f-head);font-weight:600;font-size:1.05rem;font-variant-numeric:tabular-nums}
+
+/* Caesar: Scheibe, Alphabet-Streifen */
+.discwrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+.disc{max-width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.disc .inner{transition:transform .35s ease;cursor:grab}
+.disc.dragging .inner{transition:none;cursor:grabbing}
+.disc .ol{font-family:var(--f-head);font-weight:600;font-size:13px;fill:var(--ink);cursor:pointer}
+.disc .il{font-family:var(--f-head);font-weight:600;font-size:12px;fill:#fff}
+.disc .ol.sel{fill:#1a4a99}
+.disc .il.sel{fill:var(--lamp)}
+.disc .selbg{fill:#e4edfb}
+.disckey{font-family:var(--f-head);font-weight:600;font-size:1.15rem;text-align:center;font-variant-numeric:tabular-nums}
+.discinfo{font-size:.92rem;text-align:center;min-height:1.4em}
+.strip{display:grid;grid-template-columns:auto repeat(26,minmax(22px,1fr));gap:2px;font-family:var(--f-head);font-weight:600;font-size:1rem;min-width:640px}
+.strip span{text-align:center;padding:3px 0;border-radius:4px;background:#fff;border:1px solid var(--line)}
+.strip .rl{border:0;background:none;font-family:var(--f-body);font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);text-align:right;padding-right:6px;align-self:center}
+.strip .g{background:var(--slate);color:#fff;border-color:var(--slate)}
+.strip .hl{background:var(--lamp);color:var(--ink);border-color:#c98a12}
+.cgap{width:22px}
+.crow{display:flex;flex-direction:column;gap:6px}
+.crow .lbl b{color:var(--lv)}
+.mc{display:flex;flex-direction:column;gap:8px}
+.mc button{font:inherit;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;cursor:pointer}
+.mc button:hover{border-color:var(--lv)}
+.mc button.ok{background:var(--ok-bg);border-color:var(--ok-fg)}
+.mc button.bad{background:var(--bad-bg);border-color:var(--bad-fg)}
+.legio{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.legio .bubble{background:#fff;border:1.5px solid var(--slate2);border-radius:16px;padding:10px 14px;font-family:var(--f-head);font-weight:600;letter-spacing:.06em}
+.legio .bubble small{display:block;font-family:var(--f-body);font-weight:800;font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+
+/* ASCII: Zeichenkarten, Tabelle, Nachschlagen */
+.acards{display:flex;flex-wrap:wrap;gap:8px}
+.acard{border:1.5px solid var(--slate2);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;background:#fff;width:64px}
+.acard.wide{width:116px}
+.acard .top{background:var(--lvsoft);color:var(--lv);font-family:var(--f-head);font-weight:600;font-size:1.45rem;line-height:1.2;text-align:center;padding:6px 4px;white-space:pre;font-variant-numeric:tabular-nums}
+.acard .top.small{font-size:1.02rem;letter-spacing:.04em;padding:9px 4px}
+.acard .top .sp{font-size:.8rem;font-weight:800;letter-spacing:.04em}
+.acard input{border:0;border-top:1.5px solid var(--slate2);text-align:center;font-family:var(--f-head);font-weight:600;font-size:1.1rem;height:42px;width:100%;box-sizing:border-box;min-width:0;background:#fff;color:var(--ink)}
+.acard.ok{border-color:var(--ok-fg);box-shadow:0 0 0 2px var(--ok-fg)}
+.acard.bad{border-color:var(--bad-fg);box-shadow:0 0 0 2px var(--bad-fg)}
+.atab{border-collapse:collapse;font-variant-numeric:tabular-nums;margin:0 auto;background:#fff}
+.atab th,.atab td{border:1px solid #aeb7c4;text-align:center;padding:0}
+.atab th{background:var(--soft);font-family:var(--f-head);font-weight:500;font-size:.95rem;padding:4px 8px}
+.atab thead th:first-child{font-family:var(--f-body);font-size:.72rem;font-weight:800;color:var(--muted)}
+.atab td button{font-family:var(--f-head);font-weight:600;font-size:1.05rem;width:44px;height:32px;border:0;background:#fff;color:var(--ink);cursor:pointer}
+.atab td button .sp{font-size:.7rem;font-weight:800;color:var(--muted)}
+.atab td button:hover{background:var(--soft)}
+.atab td button[aria-pressed="true"]{background:var(--slate);color:#fff}
+.atab td button[aria-pressed="true"] .sp{color:#fff}
+.atab th.hl{background:var(--slate2);color:#fff}
+.adetail{font-family:var(--f-head);font-weight:500;font-size:1.1rem;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;gap:2px}
+.lk{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:4px;margin-top:8px}
+.lk div{border:1px solid var(--line);border-radius:6px;padding:3px 2px;text-align:center;font-size:.74rem;line-height:1.25;font-variant-numeric:tabular-nums;background:#fff}
+.lk b{font-family:var(--f-head);font-weight:600;font-size:1.05rem;display:block}
+details.look summary{cursor:pointer;font-weight:800}
+.outbin{font-family:var(--f-head);font-weight:500;font-size:1rem;letter-spacing:.03em;word-break:break-word;background:var(--soft);border-radius:8px;padding:8px 10px;min-height:2.4em}
+
+/* Info */
+.chip{display:inline-flex;align-items:center;background:var(--soft);color:var(--slate);font-weight:800;font-size:11.5px;padding:3px 10px;border-radius:99px;text-transform:uppercase;letter-spacing:.05em}
+.sechead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fill{background:var(--soft);border-radius:12px;padding:14px 16px}
+.box{border:1.5px solid var(--slate2);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.n{display:inline-flex;flex:0 0 24px;width:24px;height:24px;border-radius:50%;background:var(--slate2);color:#fff;font-size:12.5px;font-weight:800;align-items:center;justify-content:center}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.rule .h{display:flex;align-items:center;gap:8px}
+.ex{font-family:var(--f-head);font-weight:600;font-size:1.05rem;font-variant-numeric:tabular-nums;background:var(--soft);border-radius:8px;padding:8px 10px;margin-top:auto}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media (max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+ol.steps{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:4px}
+.lbl{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:800}
+.muted{color:var(--muted)}
+
+/* Lämpchen-Karten (Spielwiese) */
+.lamps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+.lampcard{font:inherit;cursor:pointer;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.lampcard .pv{font-size:.85rem;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+.lampcard .pw{font-family:var(--f-head);font-weight:500;font-size:.9rem;color:var(--muted);line-height:1}
+.lampcard[aria-pressed="true"] .pw{color:#cbd5e1}
+sup{font-size:.68em;line-height:0}
+.btab tr.potrow th:not([scope]){background:#fff;color:var(--muted);font-weight:500;height:34px;font-size:1rem}
+.pottab td{font-family:var(--f-head);font-weight:600;font-size:1.1rem}
+.lampcard .dot{width:26px;height:26px;border-radius:50%;background:#d6dbe3}
+.lampcard .bit{font-family:var(--f-head);font-weight:600;font-size:1.6rem;line-height:1}
+.lampcard[aria-pressed="true"]{background:var(--slate);border-color:var(--slate);color:#fff}
+.lampcard[aria-pressed="true"] .pv{color:#cbd5e1}
+.lampcard[aria-pressed="true"] .dot{background:var(--lamp);box-shadow:0 0 0 5px rgba(245,183,0,.3)}
+.lampsum{font-family:var(--f-head);font-weight:600;font-size:1.25rem;font-variant-numeric:tabular-nums;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
+.lampsum .big{font-size:2rem}
+@media (max-width:520px){.lamps{gap:4px}.lampcard{padding:8px 2px}.lampcard .bit{font-size:1.25rem}.lampcard .dot{width:18px;height:18px}}
+
+.vtable{border-collapse:collapse;font-variant-numeric:tabular-nums}
+.vtable th,.vtable td{border:1px solid #aeb7c4;padding:5px 12px;text-align:center}
+.vtable th{background:var(--soft);font-size:.85rem}
+
+/* Stationen */
+.stations{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.station{font:inherit;text-align:left;cursor:pointer;border:0;border-radius:12px;background:var(--tbg);color:var(--ink);padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.station:hover{box-shadow:0 0 0 2px var(--tfg) inset}
+.station .k{font-size:11.5px;font-weight:800;color:var(--tfg);letter-spacing:.05em;text-transform:uppercase}
+.station .e{font-family:var(--f-head);font-size:1.35rem;font-weight:600;color:var(--tfg);font-variant-numeric:tabular-nums}
+.station .d{font-size:13px}
+
+/* Werkstatt */
+.lvband{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--lvsoft);border-radius:12px;padding:12px 16px}
+.lvband .k{font-size:11.5px;font-weight:800;color:var(--lv);letter-spacing:.05em;text-transform:uppercase}
+.lvband h2{color:var(--lv)}
+.seg{display:inline-flex;border:1.5px solid var(--lv);border-radius:10px;overflow:hidden}
+.seg button{font:inherit;font-weight:800;font-size:.9rem;border:0;background:#fff;color:var(--lv);padding:7px 12px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--lv);color:#fff}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+@media (max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.task{border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center}
+.task .q{font-family:var(--f-head);font-weight:600;font-size:clamp(1.9rem,6vw,2.8rem);line-height:1.1;font-variant-numeric:tabular-nums;color:var(--lv)}
+
+.karo{background-color:#fff;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:19px 19px;border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto}
+.btab{border-collapse:separate;border-spacing:0;margin:0 auto;font-variant-numeric:tabular-nums;background:#fff}
+.btab th,.btab td{border:1.5px solid var(--slate2);padding:0;text-align:center;min-width:52px;height:46px}
+.btab th[scope="row"]{background:var(--soft);font-size:.82rem;font-weight:800;padding:0 10px;text-align:left;min-width:0;white-space:nowrap}
+.btab thead th{background:var(--lvsoft);color:var(--lv);font-family:var(--f-head);font-weight:600;font-size:1.05rem}
+.btab .given{font-family:var(--f-head);font-weight:600;font-size:1.5rem}
+.bitbtn{font-family:var(--f-head);font-weight:600;font-size:1.5rem;width:100%;height:46px;border:0;background:#fff;color:var(--ink);cursor:pointer}
+.bitbtn[data-v="1"]{background:var(--lv);color:#fff}
+.bitbtn[data-v=""]{color:#9aa3af}
+.btab input{width:100%;height:46px;border:0;background:#fff;text-align:center;font-family:var(--f-head);font-weight:600;font-size:1.15rem;color:var(--ink);min-width:0;box-sizing:border-box}
+.btab td.bad{box-shadow:inset 0 0 0 3px var(--bad-fg)}
+.btab td.ok{box-shadow:inset 0 0 0 3px var(--ok-fg)}
+@media (max-width:520px){.btab th,.btab td{min-width:34px;height:40px}.bitbtn,.btab input{height:40px;font-size:1.1rem}.btab thead th{font-size:.85rem}}
+
+.inrow{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.numfield{display:flex;align-items:center;flex:1 1 200px;min-width:0;border:2px solid var(--lv);border-radius:10px;background:#fff;overflow:hidden}
+.numfield span{font-family:var(--f-head);font-weight:600;color:var(--lv);font-size:1.2rem;padding:0 4px 0 12px;white-space:nowrap}
+.numfield input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font-family:var(--f-head);font-weight:600;font-size:1.3rem;padding:10px 8px;outline:none}
+.btn{font:inherit;font-size:.95rem;font-weight:800;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:9px 13px;cursor:pointer;line-height:1.1}
+.btn:hover{border-color:var(--slate2)}
+.btn.go{background:var(--lv);border-color:var(--lv);color:#fff}
+.btn.dark{background:var(--slate);border-color:var(--slate);color:#fff}
+.btnrow{display:flex;flex-wrap:wrap;gap:6px}
+.msg{padding:10px 12px;border-radius:10px;background:var(--soft);min-height:2.9em}
+.msg.ok{background:var(--ok-bg)}
+.msg.bad{background:var(--bad-bg)}
+.msg.warn{background:var(--warn-bg);box-shadow:inset 0 0 0 1.5px var(--warn-bd)}
+.side .count{font-family:var(--f-head);font-weight:600;font-size:2.2rem;line-height:1;color:var(--lv);font-variant-numeric:tabular-nums}
+.side .dots{display:flex;gap:5px;flex-wrap:wrap}
+.side .dots span{width:16px;height:16px;border-radius:50%;background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--line)}
+.side .dots span.done{background:var(--lv);box-shadow:none}
+.way{font-family:var(--f-head);font-weight:500;font-size:1.08rem;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;gap:2px}
+@keyframes pop{from{transform:scale(.96);opacity:.6}to{transform:none;opacity:1}}
+.task .q.pop{animation:pop .25s ease-out}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <div class="eyebrow">Informatik WP 7 · Daten und ihre Verarbeitung</div>
+      <h1>Daten-Werkstatt</h1>
+      <p>Wähle oben dein Thema. Lies dir zuerst die Info durch, dann übst du in den Übungen.</p>
+    </div>
+    <div class="bits" aria-hidden="true">0 0 0 0 <b>1</b> <b>1</b> 0 <b>1</b><br>= 13</div>
+  </header>
+
+  <!-- Hauptregister: ein Register je Thema (weitere Themen werden hier ergänzt) -->
+  <nav class="tabs" role="tablist" aria-label="Themen">
+    <button class="tab" role="tab" id="tab-bin" aria-selected="true" aria-controls="binPanel"><b>Binärcode</b><small>Info · 2 Übungen</small></button>
+    <button class="tab" role="tab" id="tab-ascii" aria-selected="false" aria-controls="asciiPanel"><b>ASCII</b><small>Info · 3 Übungen</small></button>
+    <button class="tab" role="tab" id="tab-qr" aria-selected="false" aria-controls="qrPanel"><b>Barcode &amp; QR</b><small>Info · Labor · 3 Übungen</small></button>
+    <button class="tab" role="tab" id="tab-caesar" aria-selected="false" aria-controls="caesarPanel"><b>Caesar</b><small>Info · Scheibe · 3 Übungen</small></button>
+  </nav>
+
+  <section class="panel" id="binPanel" role="tabpanel" aria-labelledby="tab-bin">
+  <!-- Unterregister -->
+  <nav class="subtabs" role="tablist" aria-label="Binärcode">
+    <button class="subtab" role="tab" data-lv="info" id="sub-info"><b>Info</b><small>Grundwissen</small></button>
+    <button class="subtab" role="tab" data-lv="1" id="sub-1"><b>Dezimal → Binär</b><small id="tabSm1">Übung 1</small></button>
+    <button class="subtab" role="tab" data-lv="2" id="sub-2"><b>Binär → Dezimal</b><small id="tabSm2">Übung 2</small></button>
+  </nav>
+
+  <!-- Unterregister: Info -->
+  <div class="view" id="infoPanel" role="tabpanel" aria-labelledby="sub-info" data-lv="info">
+    <div class="sechead"><span class="chip">Grundwissen</span><h2>Wie ein Computer mit 0 und 1 rechnet</h2></div>
+    <div class="fill">Ein Computer kennt nur zwei Zustände: <b>Strom an</b> oder <b>Strom aus</b>. Dafür schreibt man <b>1</b> und <b>0</b>. Mit diesen zwei Ziffern kann man jede Zahl darstellen. Das nennt man das <b>Binärsystem</b> (Zweiersystem).</div>
+
+    <div class="rules">
+      <div class="box rule">
+        <div class="h"><span class="n">1</span><h3>Bit und Byte</h3></div>
+        <p>Ein <b>Bit</b> ist eine einzelne Stelle: 0 oder 1. Acht Bits zusammen heißen <b>Byte</b>.</p>
+        <div class="ex">1 Byte = 8 Bit<br><span class="mono">0 1 0 0 1 1 0 1</span></div>
+      </div>
+      <div class="box rule">
+        <div class="h"><span class="n">2</span><h3>Stellenwerte</h3></div>
+        <p>Jede Stelle ist doppelt so viel wert wie die Stelle rechts daneben. Ganz rechts steht die 1.</p>
+        <div class="ex">128 · 64 · 32 · 16 · 8 · 4 · 2 · 1<br>2<sup>7</sup> · 2<sup>6</sup> · 2<sup>5</sup> · 2<sup>4</sup> · 2<sup>3</sup> · 2<sup>2</sup> · 2<sup>1</sup> · 2<sup>0</sup></div>
+      </div>
+      <div class="box rule">
+        <div class="h"><span class="n">3</span><h3>Wie viele Zahlen?</h3></div>
+        <p>Jedes Bit mehr verdoppelt die Anzahl der möglichen Werte.</p>
+        <table class="vtable"><thead><tr><th>Bits</th><th>1</th><th>2</th><th>3</th><th>4</th><th>8</th></tr></thead><tbody><tr><th>Werte</th><td>2</td><td>4</td><td>8</td><td>16</td><td>256</td></tr></tbody></table>
+        <p class="muted">Mit 8 Bit kannst du die Zahlen 0 bis 255 darstellen.</p>
+      </div>
+    </div>
+
+    <div class="box">
+      <h3>Stellenwerte als Hochzahlen (Zweierpotenzen)</h3>
+      <div class="two">
+        <div class="col">
+          <p>Jeder Stellenwert ist eine <b>Potenz von 2</b>. Die <b>Hochzahl</b> sagt dir, wie oft du die 2 mit sich selbst malnimmst.</p>
+          <div class="ex">2<sup>3</sup> = 2 · 2 · 2 = 8<br>2<sup>5</sup> = 2 · 2 · 2 · 2 · 2 = 32</div>
+          <p>Die Hochzahl ist gleichzeitig die <b>Nummer der Stelle</b>. Du zählst von rechts und beginnst bei 0.</p>
+          <p class="muted">Merke: 2<sup>0</sup> = 1. Das ist so festgelegt, damit die Reihe 1, 2, 4, 8 … ganz rechts mit 1 beginnt.</p>
+        </div>
+        <div class="karo" style="align-self:start"><table class="btab pottab" aria-label="Zweierpotenzen">
+          <thead><tr><th scope="row">Potenz</th><th>2<sup>7</sup></th><th>2<sup>6</sup></th><th>2<sup>5</sup></th><th>2<sup>4</sup></th><th>2<sup>3</sup></th><th>2<sup>2</sup></th><th>2<sup>1</sup></th><th>2<sup>0</sup></th></tr></thead>
+          <tbody><tr><th scope="row">Stellenwert</th><td>128</td><td>64</td><td>32</td><td>16</td><td>8</td><td>4</td><td>2</td><td>1</td></tr></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <div class="box">
+      <h3>Probier es aus: Schalte die Lämpchen an</h3>
+      <p class="muted">Tippe auf eine Karte. Ein leuchtendes Lämpchen bedeutet 1, ein dunkles bedeutet 0.</p>
+      <div class="lamps" id="lamps"></div>
+      <div class="lampsum"><span class="mono big" id="lampBin">00000000</span><span>=</span><span class="big" id="lampDec">0</span><span class="muted" id="lampCalc" style="font-size:1rem"></span></div>
+    </div>
+
+    <div class="two">
+      <div class="box">
+        <h3>Binär → Dezimal</h3>
+        <ol class="steps">
+          <li>Schreibe die Binärzahl unter die Stellenwerte.</li>
+          <li>Wo eine <b>1</b> steht, zählt der Stellenwert. Wo eine <b>0</b> steht, zählt nichts.</li>
+          <li>Addiere alle Stellenwerte mit einer 1.</li>
+        </ol>
+        <div class="karo"><table class="btab" aria-label="Beispiel Binär in Dezimal">
+          <thead><tr class="potrow"><th scope="row">Potenz</th><th>2<sup>7</sup></th><th>2<sup>6</sup></th><th>2<sup>5</sup></th><th>2<sup>4</sup></th><th>2<sup>3</sup></th><th>2<sup>2</sup></th><th>2<sup>1</sup></th><th>2<sup>0</sup></th></tr><tr><th scope="row">Stellenwert</th><th>128</th><th>64</th><th>32</th><th>16</th><th>8</th><th>4</th><th>2</th><th>1</th></tr></thead>
+          <tbody><tr><th scope="row">Bit</th><td class="given">0</td><td class="given">0</td><td class="given">0</td><td class="given">1</td><td class="given">0</td><td class="given">1</td><td class="given">1</td><td class="given">0</td></tr></tbody>
+        </table></div>
+        <div class="ex">00010110 → 16 + 4 + 2 = <b>22</b></div>
+      </div>
+      <div class="box">
+        <h3>Dezimal → Binär</h3>
+        <ol class="steps">
+          <li>Suche den größten Stellenwert, der in deine Zahl passt. Dort schreibst du eine <b>1</b>.</li>
+          <li>Ziehe ihn ab. Mit dem Rest machst du weiter.</li>
+          <li>Wiederhole das, bis der Rest 0 ist. Alle anderen Stellen bekommen eine <b>0</b>.</li>
+        </ol>
+        <div class="ex">13 − <b>8</b> = 5<br>5 − <b>4</b> = 1<br>1 − <b>1</b> = 0<br>13 → 8 + 4 + 1 → <span class="mono">00001101</span></div>
+      </div>
+    </div>
+
+    <div class="sechead"><span class="chip">Übungen</span><h2>Jetzt bist du dran</h2></div>
+    <div class="stations">
+      <button class="station" data-lv="1" data-go="1"><span class="k">Übung 1</span><span class="e">13 → 1101</span><span class="d">Dezimalzahl in Binärzahl umwandeln.</span></button>
+      <button class="station" data-lv="2" data-go="2"><span class="k">Übung 2</span><span class="e">10110 → 22</span><span class="d">Binärzahl in Dezimalzahl umwandeln.</span></button>
+    </div>
+  </div>
+
+  <!-- Unterregister: Übungen -->
+  <div class="view" id="workPanel" role="tabpanel" hidden>
+    <div class="lvband">
+      <div><div class="k" id="lvKicker">Übung 1</div><h2 id="lvTitle">Dezimal → Binär</h2></div>
+      <div class="seg" role="group" aria-label="Schwierigkeit">
+        <button id="b4" aria-pressed="true">4 Bit · 0–15</button><button id="b8" aria-pressed="false">8 Bit · 0–255</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="col">
+        <div class="task"><span class="lbl" id="taskLbl"></span><div class="q" id="taskQ"></div></div>
+
+        <div class="karo"><table class="btab" id="btab"></table></div>
+
+        <div class="inrow" id="decRow" hidden>
+          <label class="numfield"><span>Dezimalzahl =</span><input id="decIn" inputmode="numeric" autocomplete="off" aria-label="Dezimalzahl"></label>
+        </div>
+
+        <div class="btnrow">
+          <button class="btn go" id="checkBtn">Prüfen</button>
+          <button class="btn" id="hintBtn">Tipp</button>
+          <button class="btn" id="clearBtn">Leeren</button>
+          <button class="btn" id="newBtn">Neue Aufgabe</button>
+        </div>
+        <div class="msg" id="msg" aria-live="polite"></div>
+      </div>
+
+      <div class="col side">
+        <div class="box">
+          <h3>Geschafft in dieser Stufe</h3>
+          <div class="count" id="count">0</div>
+          <div class="dots" id="dots" aria-hidden="true"></div>
+          <p class="muted">Gezählt wird, seit du die Seite geöffnet hast.</p>
+        </div>
+        <div class="box" id="wayBox" hidden>
+          <h3>Rechenweg</h3>
+          <div class="karo"><div class="way" id="way"></div></div>
+          <div class="btnrow"><button class="btn dark" id="nextBtn">Nächste Aufgabe</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </section>
+
+  <!-- ==================== Register: ASCII ==================== -->
+  <section class="panel" id="asciiPanel" role="tabpanel" aria-labelledby="tab-ascii" hidden>
+  <nav class="subtabs" role="tablist" aria-label="ASCII">
+    <button class="subtab" role="tab" data-lv="info" id="asub-info"><b>Info</b><small>Grundwissen</small></button>
+    <button class="subtab" role="tab" data-lv="1" id="asub-1"><b>Text → Dezimal</b><small id="aSm1">Übung 1</small></button>
+    <button class="subtab" role="tab" data-lv="2" id="asub-2"><b>Text → Binär</b><small id="aSm2">Übung 2</small></button>
+    <button class="subtab" role="tab" data-lv="3" id="asub-3"><b>Binär → Text</b><small id="aSm3">Übung 3</small></button>
+  </nav>
+
+  <!-- ASCII: Info -->
+  <div class="view" id="aInfo" role="tabpanel" aria-labelledby="asub-info" data-lv="info">
+    <div class="sechead"><span class="chip">Grundwissen</span><h2>Wie ein Computer Texte speichert</h2></div>
+    <div class="fill">Ein Computer versteht keine menschliche Sprache. Er arbeitet nur mit <b>Binärzahlen</b> aus 0 und 1. Damit er Buchstaben, Ziffern und Satzzeichen darstellen kann, braucht er eine <b>Codierungsvorschrift</b>: Jedes Zeichen bekommt eine feste Zahl.</div>
+
+    <div class="rules">
+      <div class="box rule">
+        <div class="h"><span class="n">1</span><h3>Zeichen und Zeichensatz</h3></div>
+        <p>Buchstaben, Ziffern und Sonderzeichen nennt man <b>Zeichen</b>. Alle Zeichen, die ein Computer darstellen kann, bilden einen <b>Zeichensatz</b>.</p>
+        <p>Eine <b>Zeichencodierung</b> legt für jedes Zeichen fest, mit welchem Bitmuster es gespeichert wird.</p>
+      </div>
+      <div class="box rule">
+        <div class="h"><span class="n">2</span><h3>Der ASCII-Code</h3></div>
+        <p>ASCII ordnet jedem Zeichen ein Bitmuster aus <b>7 Bit</b> zu. Jedes Bit hat zwei Zustände, also gibt es 2<sup>7</sup> = <b>128 Zeichen</b> (Nummer 0 bis 127).</p>
+        <div class="ex">A → 65 → 1000001</div>
+      </div>
+      <div class="box rule">
+        <div class="h"><span class="n">3</span><h3>Druckbar oder nicht?</h3></div>
+        <p><b>95 Zeichen</b> sind druckbar: die Nummern <b>32 bis 126</b>. Dazu gehören Buchstaben, Ziffern, Satz- und Rechenzeichen und das Leerzeichen (32).</p>
+        <p><b>33 Zeichen</b> sind nicht druckbar. Sie steuern etwas, zum Beispiel einen Zeilenvorschub.</p>
+      </div>
+    </div>
+
+    <div class="box">
+      <h3>So ist die ASCII-Tabelle aufgebaut</h3>
+      <div class="two">
+        <div class="col">
+          <p>Die <b>Spalte</b> liefert die vorderen 3 Bit, die <b>Zeile</b> die hinteren 4 Bit. Zusammen ergibt das den 7-Bit-Code.</p>
+          <div class="ex">A: Spalte 100 + Zeile 0001<br>→ 100 0001 = 65</div>
+          <ul class="plain" style="margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px">
+            <li><b>Ziffern</b> stehen in Spalte 011 und beginnen bei 48 (die 0).</li>
+            <li><b>Großbuchstaben</b> beginnen bei 65 (A), <b>Kleinbuchstaben</b> bei 97 (a).</li>
+            <li>Groß und klein liegen genau <b>32 = 2<sup>5</sup></b> auseinander. Nur ein einziges Bit ist anders: A = 1<b>0</b>00001, a = 1<b>1</b>00001.</li>
+          </ul>
+          <p class="muted">Tippe auf ein Zeichen in der Tabelle.</p>
+          <div class="fill adetail" id="aDetail" aria-live="polite"></div>
+        </div>
+        <div class="karo" style="align-self:start"><table class="atab" id="aTable" aria-label="ASCII-Tabelle, druckbare Zeichen"></table></div>
+      </div>
+    </div>
+
+    <div class="box">
+      <h3>Erweiterung auf 8 Bit</h3>
+      <p>ASCII wurde für englische Texte entwickelt. Umlaute wie ä, ö, ü, Buchstaben mit Akzent oder Zeichen anderer Alphabete fehlten. Deshalb wurde der Code schon in den 1970er-Jahren um <b>1 Bit</b> erweitert.</p>
+      <div class="two">
+        <div class="ex">8 Bit → 2<sup>8</sup> = <b>256 Zeichen</b><br>neue Plätze: 128 bis 255</div>
+        <div class="ex">A = 0100 0001<br>Leerzeichen = 0010 0000</div>
+      </div>
+      <p>Heute wird jedes Zeichen mit <b>8 Bit (1 Byte)</b> gespeichert. So weiß der Computer bei einer langen Bitfolge genau, wo ein Zeichen anfängt und aufhört: immer nach 8 Bit beginnt das nächste.</p>
+    </div>
+
+    <div class="sechead"><span class="chip">Übungen</span><h2>Jetzt bist du dran</h2></div>
+    <div class="stations">
+      <button class="station" data-lv="1" data-go="1"><span class="k">Übung 1</span><span class="e">Affe → 65 102 …</span><span class="d">Schreibe Wörter mit den Dezimalzahlen der Zeichen.</span></button>
+      <button class="station" data-lv="2" data-go="2"><span class="k">Übung 2</span><span class="e">AYA → 01000001 …</span><span class="d">Schreibe Namen mit den Binärzahlen der Buchstaben.</span></button>
+      <button class="station" data-lv="3" data-go="3"><span class="k">Übung 3</span><span class="e">01001000 … → Hi</span><span class="d">Entschlüssele Binärzahlen und schreibe eine eigene Geheimbotschaft.</span></button>
+    </div>
+  </div>
+
+  <!-- ASCII: Übungen -->
+  <div class="view" id="aWork" role="tabpanel" hidden>
+    <div class="lvband">
+      <div><div class="k" id="aKicker">Übung 1</div><h2 id="aTitle">Text → Dezimal</h2></div>
+    </div>
+    <div class="grid">
+      <div class="col">
+        <div class="task"><span class="lbl" id="aTaskLbl"></span><div class="q" id="aTaskQ"></div></div>
+        <div class="karo"><div class="acards" id="aCards"></div></div>
+        <div class="btnrow">
+          <button class="btn go" id="aCheck">Prüfen</button>
+          <button class="btn" id="aHint">Tipp</button>
+          <button class="btn" id="aClear">Leeren</button>
+          <button class="btn" id="aNew">Neue Aufgabe</button>
+        </div>
+        <div class="msg" id="aMsg" aria-live="polite"></div>
+      </div>
+      <div class="col side">
+        <div class="box">
+          <h3>Geschafft in dieser Übung</h3>
+          <div class="count" id="aCount">0</div>
+          <div class="dots" id="aDots" aria-hidden="true"></div>
+          <p class="muted">Gezählt wird, seit du die Seite geöffnet hast.</p>
+        </div>
+        <div class="box" id="aWayBox" hidden>
+          <h3>Lösung</h3>
+          <div class="karo"><div class="way" id="aWay"></div></div>
+          <div class="btnrow"><button class="btn dark" id="aNext">Nächste Aufgabe</button></div>
+        </div>
+        <div class="box" id="aOwn" hidden>
+          <h3>Eigene Geheimbotschaft</h3>
+          <p class="muted">Schreibe einen kurzen Satz. Gib die Binärzahlen einem Mitschüler oder einer Mitschülerin zum Entschlüsseln.</p>
+          <label class="numfield" style="flex:none"><input id="aOwnIn" maxlength="40" autocomplete="off" spellcheck="false" placeholder="z. B. Wir sind Team 3" aria-label="Eigener Satz"></label>
+          <div class="outbin" id="aOwnOut" aria-live="polite"></div>
+          <p class="muted" id="aOwnNote"></p>
+          <div class="btnrow"><button class="btn" id="aOwnCopy">Binärzahlen kopieren</button></div>
+        </div>
+        <div class="box">
+          <details class="look">
+            <summary>ASCII-Karten zum Nachschlagen</summary>
+            <div class="lk" id="aLook"></div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+  </section>
+
+  <!-- ==================== Register: Barcode & QR ==================== -->
+  <section class="panel" id="qrPanel" role="tabpanel" aria-labelledby="tab-qr" hidden>
+  <nav class="subtabs" role="tablist" aria-label="Barcode und QR-Code">
+    <button class="subtab" role="tab" data-lv="info" id="qsub-info"><b>Info</b><small>Grundwissen</small></button>
+    <button class="subtab" role="tab" data-lv="disc" id="qsub-lab"><b>Code-Labor</b><small>Ausprobieren</small></button>
+    <button class="subtab" role="tab" data-lv="1" id="qsub-1"><b>QR-Code-Aufbau</b><small id="qSm1">Übung 1</small></button>
+    <button class="subtab" role="tab" data-lv="2" id="qsub-2"><b>Prüfziffer</b><small id="qSm2">Übung 2</small></button>
+    <button class="subtab" role="tab" data-lv="3" id="qsub-3"><b>Barcode oder QR?</b><small id="qSm3">Übung 3</small></button>
+  </nav>
+
+  <!-- QR: Info -->
+  <div class="view" id="qInfo" role="tabpanel" aria-labelledby="qsub-info" data-lv="info">
+    <div class="sechead"><span class="chip">Grundwissen</span><h2>Strichcodes und QR-Codes</h2></div>
+    <div class="fill">Barcodes und QR-Codes sind <b>grafische Codes</b>. Ein Scanner oder eine Handykamera liest das Muster aus hellen und dunklen Flächen. Der Computer übersetzt es in einen <b>Binärcode</b> aus 0 und 1 und verarbeitet die Daten.</div>
+
+    <div class="box">
+      <h3>Der Barcode (Strichcode)</h3>
+      <div class="two">
+        <div class="col">
+          <p>Auf fast jedem Artikel im Supermarkt ist ein Barcode aufgedruckt. Er besteht aus <b>parallelen schwarzen und weißen Streifen</b>. Mehrere weiße Streifen nebeneinander ergeben breitere Lücken.</p>
+          <p>An der Kasse wird der Barcode eingescannt. Der Computer übersetzt ihn in einen Binärcode und schlägt die <b>Artikelnummer</b> in seiner Datenbank nach. So findet er Bezeichnung und Preis. <b>Der Preis selbst steht nicht im Barcode.</b></p>
+        </div>
+        <div class="col">
+          <div class="eanwrap" id="qInfoEan"></div>
+          <div class="parts" id="qInfoEanParts"></div>
+        </div>
+      </div>
+      <div class="rules">
+        <div class="box rule">
+          <div class="h"><span class="n">1</span><h3>Der EAN-Code</h3></div>
+          <p>In Deutschland nutzen Supermärkte den <b>EAN-Code</b>. Er stellt eine Artikelnummer aus meist <b>13 Ziffern</b> dar. Die Nummer steht oft zusätzlich als Klartext unter den Strichen.</p>
+        </div>
+        <div class="box rule">
+          <div class="h"><span class="n">2</span><h3>Was in der Nummer steckt</h3></div>
+          <p>Die ersten Ziffern stehen für das <b>Land</b> (Deutschland: 400 bis 440). Danach folgen Nummern für den <b>Hersteller</b> und den <b>Artikel</b>. Die letzte Ziffer ist die <b>Prüfziffer</b>.</p>
+        </div>
+        <div class="box rule">
+          <div class="h"><span class="n">3</span><h3>Die Prüfziffer</h3></div>
+          <p>Mit der Prüfziffer kontrolliert die Kasse, ob die Nummer <b>richtig eingelesen</b> wurde. Passt sie nicht, piept der Scanner und man muss neu scannen.</p>
+        </div>
+      </div>
+      <div class="box" style="border-style:dashed">
+        <h3>So wird die Prüfziffer berechnet</h3>
+        <ol class="steps">
+          <li>Nimm die ersten 12 Ziffern. Multipliziere sie abwechselnd mit <b>1</b> und <b>3</b> (die erste mit 1).</li>
+          <li>Addiere alle Ergebnisse.</li>
+          <li>Wie viel fehlt bis zum nächsten <b>Zehner</b>? Das ist die Prüfziffer. Ist die Summe schon ein Zehner, ist sie 0.</li>
+        </ol>
+        <div class="ex">4 0 0 6 3 8 1 3 3 3 9 3<br>4 + 0 + 0 + 18 + 3 + 24 + 1 + 9 + 3 + 9 + 9 + 9 = 89<br>bis 90 fehlt 1 → Prüfziffer <b>1</b> → 400638133393<b>1</b></div>
+      </div>
+    </div>
+
+    <div class="box">
+      <h3>Der QR-Code</h3>
+      <div class="two">
+        <div class="col">
+          <p>Ein QR-Code ist ein <b>zweidimensionaler</b> Code. Er besteht aus schwarzen und weißen <b>Zellen</b> (Modulen). Jede Zelle steht für <b>1 Bit</b>: schwarz = 1, weiß = 0. Je 8 Zellen ergeben 1 Byte.</p>
+          <p>Ein QR-Code hat je nach Datenmenge bis zu <b>177 × 177 Zellen</b> und kann bis zu <b>4296 Zeichen</b> speichern. Damit passen auch lange Internetadressen hinein.</p>
+          <p>QR-Codes haben eine <b>Fehlerkorrektur</b>. Die Daten sind mehrfach abgesichert. Deshalb funktioniert ein QR-Code oft noch, wenn ein Stück verschmutzt oder verdeckt ist.</p>
+          <p class="muted">Tippe auf einen Teil, um ihn im Code zu markieren. Den Code kannst du auch mit dem Handy scannen.</p>
+          <div class="legend" id="qLegend"></div>
+        </div>
+        <div class="karo" style="align-self:start"><div id="qInfoQr"></div></div>
+      </div>
+      <div class="parts" id="qParts"></div>
+    </div>
+
+    <div class="box">
+      <h3>Barcode und QR-Code im Vergleich</h3>
+      <div style="overflow-x:auto"><table class="cmp">
+        <thead><tr><th></th><th>EAN-Barcode</th><th>QR-Code</th></tr></thead>
+        <tbody>
+          <tr><th>Aufbau</th><td>eindimensional: Striche nebeneinander</td><td>zweidimensional: Zellen in Zeilen und Spalten</td></tr>
+          <tr><th>Datenmenge</th><td>meist 13 Ziffern</td><td>bis zu 4296 Zeichen</td></tr>
+          <tr><th>Inhalt</th><td>nur eine Artikelnummer</td><td>Text, Internetadressen, Kontaktdaten …</td></tr>
+          <tr><th>Absicherung</th><td>eine Prüfziffer erkennt Lesefehler</td><td>Fehlerkorrektur repariert beschädigte Stellen</td></tr>
+          <tr><th>Beispiele</th><td>Supermarkt, Bücher</td><td>Tickets, Plakate, Speisekarten, Pakete</td></tr>
+        </tbody>
+      </table></div>
+      <p class="muted">Vorsicht: Scanne nicht jeden QR-Code bedenkenlos. Er kann auch auf eine gefährliche Internetseite führen.</p>
+    </div>
+
+    <div class="sechead"><span class="chip">Übungen</span><h2>Jetzt bist du dran</h2></div>
+    <div class="stations">
+      <button class="station" data-lv="disc" data-go="disc"><span class="k">Ausprobieren</span><span class="e">Code-Labor</span><span class="d">Eigene Barcodes und QR-Codes erzeugen und scannen.</span></button>
+      <button class="station" data-lv="1" data-go="1"><span class="k">Übung 1</span><span class="e">Wo ist was?</span><span class="d">Die Teile eines QR-Codes richtig zuordnen.</span></button>
+      <button class="station" data-lv="2" data-go="2"><span class="k">Übung 2</span><span class="e">×1 ×3 ×1 …</span><span class="d">Prüfziffern berechnen und Lesefehler finden.</span></button>
+      <button class="station" data-lv="3" data-go="3"><span class="k">Übung 3</span><span class="e">Richtig oder falsch?</span><span class="d">Was können Barcode und QR-Code?</span></button>
+    </div>
+  </div>
+
+  <!-- QR: Code-Labor -->
+  <div class="view" id="qLab" role="tabpanel" aria-labelledby="qsub-lab" data-lv="disc" hidden>
+    <div class="lvband" style="--lv:#7a5200;--lvsoft:#fbefd6">
+      <div><div class="k">Ausprobieren</div><h2>Code-Labor</h2></div>
+    </div>
+    <div class="two">
+      <div class="box" style="--lv:#7a5200">
+        <h3>Barcode-Generator (EAN-13)</h3>
+        <p class="muted">Gib 12 Ziffern ein. Die Prüfziffer wird ausgerechnet und angehängt.</p>
+        <label class="numfield" style="flex:none"><input id="qEanIn" inputmode="numeric" maxlength="12" value="400638133393" autocomplete="off" aria-label="12 Ziffern"></label>
+        <div class="msg" id="qEanMsg"></div>
+        <div class="eanwrap" id="qEanOut"></div>
+        <p class="muted">Scanne den Barcode mit einer Barcode-App. Sie zeigt dir die 13-stellige Nummer.</p>
+      </div>
+      <div class="box" style="--lv:#7a5200">
+        <h3>QR-Code-Generator</h3>
+        <p class="muted">Schreibe einen Text. Beobachte, wie der Code wächst, wenn der Text länger wird.</p>
+        <div class="labin"><textarea id="qQrIn" maxlength="150" aria-label="Text für den QR-Code">Hallo WP7!</textarea></div>
+        <div class="stat" id="qQrStat"></div>
+        <div class="btnrow">
+          <label class="switch" style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="qQrMark"> Bereiche markieren</label>
+          <label class="switch" style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="qQrSticker"> Aufkleber drauf</label>
+        </div>
+        <div class="karo"><div id="qQrOut"></div></div>
+        <p class="muted" id="qQrNote">Mit „Aufkleber drauf“ wird ein Teil des Codes verdeckt. Scanne ihn mit dem Handy: Funktioniert er trotzdem? Das ist die Fehlerkorrektur.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR: Übungen -->
+  <div class="view" id="qWork" role="tabpanel" hidden>
+    <div class="lvband">
+      <div><div class="k" id="qKicker">Übung 1</div><h2 id="qTitle">QR-Code-Aufbau</h2></div>
+      <div class="seg" role="group" aria-label="Art der Aufgabe" id="qMode" hidden>
+        <button id="qModeA" aria-pressed="true">Prüfziffer berechnen</button><button id="qModeB" aria-pressed="false">Lesefehler finden</button>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="col">
+        <div class="task" id="qTaskBox"><span class="lbl" id="qTaskLbl"></span><div class="q" id="qTaskQ" style="font-size:clamp(1.4rem,4.6vw,2.2rem)"></div></div>
+        <div id="qBody" class="col"></div>
+        <div class="btnrow">
+          <button class="btn go" id="qCheck">Prüfen</button>
+          <button class="btn" id="qHint">Tipp</button>
+          <button class="btn" id="qNew">Neue Aufgabe</button>
+        </div>
+        <div class="msg" id="qMsg" aria-live="polite"></div>
+      </div>
+      <div class="col side">
+        <div class="box">
+          <h3>Geschafft in dieser Übung</h3>
+          <div class="count" id="qCount">0</div>
+          <div class="dots" id="qDots" aria-hidden="true"></div>
+        </div>
+        <div class="box" id="qWayBox" hidden>
+          <h3 id="qWayTitle">Lösung</h3>
+          <div class="karo"><div class="way" id="qWay"></div></div>
+          <div class="btnrow"><button class="btn dark" id="qNext">Nächste Aufgabe</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </section>
+
+  <!-- ==================== Register: Caesar ==================== -->
+  <section class="panel" id="caesarPanel" role="tabpanel" aria-labelledby="tab-caesar" hidden>
+  <nav class="subtabs" role="tablist" aria-label="Caesar">
+    <button class="subtab" role="tab" data-lv="info" id="csub-info"><b>Info</b><small>Grundwissen</small></button>
+    <button class="subtab" role="tab" data-lv="disc" id="csub-disc"><b>Caesar-Scheibe</b><small>Ausprobieren</small></button>
+    <button class="subtab" role="tab" data-lv="1" id="csub-1"><b>Verschlüsseln</b><small id="cSm1">Übung 1</small></button>
+    <button class="subtab" role="tab" data-lv="2" id="csub-2"><b>Entschlüsseln</b><small id="cSm2">Übung 2</small></button>
+    <button class="subtab" role="tab" data-lv="3" id="csub-3"><b>Doppelt verschlüsseln</b><small id="cSm3">Übung 3</small></button>
+  </nav>
+
+  <!-- Caesar: Info -->
+  <div class="view" id="cInfo" role="tabpanel" aria-labelledby="csub-info" data-lv="info">
+    <div class="sechead"><span class="chip">Grundwissen</span><h2>Nachrichten verschlüsseln</h2></div>
+    <div class="fill">Daten und Nachrichten sollen vor fremdem Zugriff geschützt werden. Deshalb verwandeln Sender und Empfänger den <b>Klartext</b> mit einem gemeinsam vereinbarten Verfahren in einen <b>Geheimtext</b>. Nur sie können ihn wieder entschlüsseln. Wer die Nachricht abfängt, versteht sie nicht.</div>
+
+    <div class="rules">
+      <div class="box rule">
+        <div class="h"><span class="n">1</span><h3>Caesars Geheimschrift</h3></div>
+        <p>Der römische Feldherr Julius Caesar schickte vor über 2000 Jahren so Befehle an seine Soldaten. Auch wenn der Feind die Botschaft abfing, konnte er sie nicht lesen.</p>
+      </div>
+      <div class="box rule">
+        <div class="h"><span class="n">2</span><h3>Zwei Alphabete</h3></div>
+        <p>Oben steht das Alphabet für den <b>Klartext</b>. Darunter steht ein <b>verschobenes</b> Alphabet für den <b>Geheimtext</b>. Um wie viele Stellen verschoben wird, ist der <b>Schlüssel</b>.</p>
+        <div class="ex">Schlüssel 3: A → D, B → E, Z → C</div>
+      </div>
+      <div class="box rule">
+        <div class="h"><span class="n">3</span><h3>Substitution</h3></div>
+        <p>Jeder Buchstabe wird durch einen anderen <b>ersetzt</b>. Das nennt man <b>Substitution</b>. Weil nur <b>ein</b> verschobenes Alphabet benutzt wird, heißt das Verfahren <b>monoalphabetisch</b> (mono = eins).</p>
+      </div>
+    </div>
+
+    <div class="box">
+      <h3>Der Alphabet-Streifen</h3>
+      <p class="muted">Ändere den Schlüssel und tippe auf einen Buchstaben im Klartext.</p>
+      <div class="btnrow" style="align-items:center">
+        <button class="btn" id="cStripMinus" aria-label="Schlüssel verkleinern">−</button>
+        <span class="disckey" id="cStripKey">Schlüssel 5</span>
+        <button class="btn" id="cStripPlus" aria-label="Schlüssel vergrößern">+</button>
+      </div>
+      <div class="karo"><div class="strip" id="cStrip"></div></div>
+      <ol class="steps">
+        <li><b>Verschlüsseln:</b> Suche den Buchstaben oben im Klartext. Darunter steht der Geheimtext-Buchstabe. Du gehst also so viele Stellen weiter, wie der Schlüssel sagt.</li>
+        <li><b>Entschlüsseln:</b> Suche den Buchstaben unten im Geheimtext und lies den Buchstaben darüber ab. Du gehst also zurück.</li>
+        <li>Nach Z geht es wieder mit A weiter.</li>
+      </ol>
+    </div>
+
+    <div class="box">
+      <h3>Die Caesar-Scheibe</h3>
+      <p>Bei der Caesar-Scheibe stehen die beiden Alphabete auf zwei unterschiedlich großen Scheiben, die in der Mitte verbunden sind. Zuerst stehen gleiche Buchstaben untereinander. Dreht man die <b>innere Scheibe</b>, stehen andere Buchstaben darunter. So lässt sich jeder Schlüssel einstellen. Der Empfänger muss wissen, <b>um wie viele Stellen</b> und <b>in welche Richtung</b> die Scheibe gedreht ist.</p>
+      <p class="muted">Im Unterregister „Caesar-Scheibe“ kannst du sie selbst drehen. Bei den Übungen ist sie immer daneben.</p>
+    </div>
+
+    <div class="sechead"><span class="chip">Übungen</span><h2>Jetzt bist du dran</h2></div>
+    <div class="stations">
+      <button class="station" data-lv="disc" data-go="disc"><span class="k">Ausprobieren</span><span class="e">Scheibe drehen</span><span class="d">Stelle Schlüssel ein und finde Buchstabenpaare.</span></button>
+      <button class="station" data-lv="1" data-go="1"><span class="k">Übung 1</span><span class="e">FREUND → ?</span><span class="d">Wörter mit einem Schlüssel verschlüsseln.</span></button>
+      <button class="station" data-lv="2" data-go="2"><span class="k">Übung 2</span><span class="e">QZCZX → ?</span><span class="d">Wörter und den Dialog der Legionäre entschlüsseln.</span></button>
+      <button class="station" data-lv="3" data-go="3"><span class="k">Übung 3</span><span class="e">+7 +2 = +9?</span><span class="d">Zweimal verschlüsseln: Ist das sicherer?</span></button>
+    </div>
+  </div>
+
+  <!-- Caesar: Scheibe -->
+  <div class="view" id="cDiscView" role="tabpanel" aria-labelledby="csub-disc" data-lv="disc" hidden>
+    <div class="lvband" style="--lv:#7a5200;--lvsoft:#fbefd6">
+      <div><div class="k">Ausprobieren</div><h2>Die Caesar-Scheibe</h2></div>
+    </div>
+    <div class="two">
+      <div class="box"><div id="cDiscBig"></div></div>
+      <div class="box">
+        <h3>So benutzt du die Scheibe</h3>
+        <ol class="steps">
+          <li><b>Außen</b> steht der Klartext, <b>innen</b> der Geheimtext.</li>
+          <li>Drehe die innere Scheibe mit dem Finger oder der Maus. Du kannst auch die Knöpfe benutzen.</li>
+          <li>Dreht man die innere Scheibe <b>nach links</b>, wird der Schlüssel größer. Bei Schlüssel 5 steht unter dem A ein F.</li>
+          <li>Tippe auf einen Buchstaben außen. Dann leuchtet der passende Buchstabe innen auf.</li>
+        </ol>
+        <div class="fill">
+          <p><b>Kleine Aufgabe:</b> Stelle Schlüssel 3 ein. Was wird aus <b>ROM</b>? Prüfe dann mit Schlüssel 13: Was passiert, wenn du das Ergebnis noch einmal mit 13 verschlüsselst?</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Caesar: Übungen -->
+  <div class="view" id="cWork" role="tabpanel" hidden>
+    <div class="lvband">
+      <div><div class="k" id="cKicker">Übung 1</div><h2 id="cTitle">Verschlüsseln</h2></div>
+    </div>
+    <div class="grid">
+      <div class="col">
+        <div class="task"><span class="lbl" id="cTaskLbl"></span><div class="q" id="cTaskQ"></div><div id="cTaskKey" style="font-weight:800"></div></div>
+        <div id="cRows" class="col"></div>
+        <div class="mc" id="cMC" hidden></div>
+        <div class="btnrow">
+          <button class="btn go" id="cCheck">Prüfen</button>
+          <button class="btn" id="cHint">Tipp</button>
+          <button class="btn" id="cClear">Leeren</button>
+          <button class="btn" id="cNew">Neue Aufgabe</button>
+        </div>
+        <div class="msg" id="cMsg" aria-live="polite"></div>
+      </div>
+      <div class="col side">
+        <div class="box"><h3>Caesar-Scheibe</h3><div id="cDiscSmall"></div></div>
+        <div class="box">
+          <h3>Geschafft in dieser Übung</h3>
+          <div class="count" id="cCount">0</div>
+          <div class="dots" id="cDots" aria-hidden="true"></div>
+        </div>
+        <div class="box" id="cWayBox" hidden>
+          <h3>Lösung</h3>
+          <div class="karo"><div class="way" id="cWay"></div></div>
+          <div class="btnrow"><button class="btn dark" id="cNext">Nächste Aufgabe</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </section>
+</div>
+
+<script>
+/* Hauptregister: Themen umschalten */
+(function(){
+  const tabs=[...document.querySelectorAll('.tabs .tab')];
+  tabs.forEach(t=>t.addEventListener('click',()=>{
+    tabs.forEach(o=>{const on=o===t;o.setAttribute('aria-selected',String(on));document.getElementById(o.getAttribute('aria-controls')).hidden=!on;});
+  }));
+})();
+</script>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const PV8=[128,64,32,16,8,4,2,1];
+let level='info', bits=4, task=null, solved=false, hintStage=0, tries=0;
+const done={1:0,2:0};
+const LVT={1:'Dezimal → Binär',2:'Binär → Dezimal'};
+
+/* ---------- Register ---------- */
+function show(lv){
+  level=lv;
+  document.querySelectorAll('#binPanel .subtab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.lv===lv)));
+  $('infoPanel').hidden=lv!=='info';
+  const wp=$('workPanel'); wp.hidden=lv==='info';
+  if(lv!=='info'){
+    wp.dataset.lv=lv; wp.setAttribute('aria-labelledby','sub-'+lv);
+    const st=getComputedStyle(wp);
+    document.documentElement.style.setProperty('--lv',st.getPropertyValue('--tfg').trim());
+    document.documentElement.style.setProperty('--lvsoft',st.getPropertyValue('--tbg').trim());
+    $('lvKicker').textContent='Übung '+lv; $('lvTitle').textContent=LVT[lv];
+    newTask(); updateCount();
+  }
+}
+document.querySelectorAll('#binPanel .subtab').forEach(t=>t.addEventListener('click',()=>show(t.dataset.lv)));
+document.querySelectorAll('#binPanel .station').forEach(s=>s.addEventListener('click',()=>{show(s.dataset.go);$('binPanel').scrollIntoView({behavior:'smooth',block:'start'});}));
+
+/* ---------- Lämpchen ---------- */
+const lampState=[0,0,0,0,1,1,0,1];
+function drawLamps(){
+  $('lamps').innerHTML=PV8.map((v,i)=>'<button class="lampcard" data-i="'+i+'" aria-pressed="'+(lampState[i]?'true':'false')+'" aria-label="Stellenwert '+v+'"><span class="pw">2<sup>'+(7-i)+'</sup></span><span class="pv">'+v+'</span><span class="dot"></span><span class="bit">'+lampState[i]+'</span></button>').join('');
+  const dec=lampState.reduce((s,b,i)=>s+b*PV8[i],0);
+  $('lampBin').textContent=lampState.join('');
+  $('lampDec').textContent=dec;
+  const parts=PV8.filter((v,i)=>lampState[i]);
+  $('lampCalc').textContent=parts.length>1?'('+parts.join(' + ')+')':'';
+}
+$('lamps').addEventListener('click',e=>{const b=e.target.closest('.lampcard');if(!b)return;const i=+b.dataset.i;lampState[i]=1-lampState[i];drawLamps();$('lamps').querySelector('[data-i="'+i+'"]').focus();});
+drawLamps();
+
+/* ---------- Schwierigkeit ---------- */
+function setBits(n){bits=n;$('b4').setAttribute('aria-pressed',String(n===4));$('b8').setAttribute('aria-pressed',String(n===8));newTask();}
+$('b4').addEventListener('click',()=>setBits(4));
+$('b8').addEventListener('click',()=>setBits(8));
+
+/* ---------- Aufgaben ---------- */
+const pvs=()=>PV8.slice(8-bits);
+const toBin=(n)=>pvs().map(v=>(n&v)?1:0);
+let last=-1;
+function rndNum(){
+  const max=Math.pow(2,bits)-1; let n;
+  do{ n=bits===4?1+Math.floor(Math.random()*max):5+Math.floor(Math.random()*(max-4)); }while(n===last);
+  last=n; return n;
+}
+function newTask(){
+  if(level==='info') return;
+  const n=rndNum();
+  task={n, bin:toBin(n)};
+  solved=false; hintStage=0; tries=0;
+  $('wayBox').hidden=true;
+  const q=$('taskQ');
+  if(level==='1'){
+    $('taskLbl').textContent='Wandle diese Dezimalzahl in eine Binärzahl um';
+    q.textContent=n;
+    $('decRow').hidden=true;
+  } else {
+    $('taskLbl').textContent='Wandle diese Binärzahl in eine Dezimalzahl um';
+    q.textContent=task.bin.join('');
+    $('decRow').hidden=false; $('decIn').value='';
+  }
+  q.classList.remove('pop'); void q.offsetWidth; q.classList.add('pop');
+  drawTable();
+  say(level==='1'?'Tippe auf die Felder der Bit-Zeile, um 1 oder 0 einzutragen. Dann auf „Prüfen“.':'Trage in der Zeile „Wert“ ein, was jede Stelle zählt. Schreibe dann die Summe als Dezimalzahl.','');
+}
+
+function drawTable(){
+  const p=pvs();
+  let h='<thead><tr class="potrow"><th scope="row">Potenz</th>'+p.map(v=>'<th>2<sup>'+Math.log2(v)+'</sup></th>').join('')+'</tr><tr><th scope="row">Stellenwert</th>'+p.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>';
+  if(level==='1'){
+    h+='<tr><th scope="row">Bit</th>'+p.map((v,i)=>'<td><button class="bitbtn" data-i="'+i+'" data-v="" aria-label="Bit für Stellenwert '+v+'">·</button></td>').join('')+'</tr>';
+  } else {
+    h+='<tr><th scope="row">Bit</th>'+task.bin.map(b=>'<td class="given">'+b+'</td>').join('')+'</tr>';
+    h+='<tr><th scope="row">Wert</th>'+p.map((v,i)=>'<td><input data-i="'+i+'" inputmode="numeric" autocomplete="off" aria-label="Wert der Stelle '+v+'"></td>').join('')+'</tr>';
+  }
+  $('btab').innerHTML=h+'</tbody>';
+}
+$('btab').addEventListener('click',e=>{
+  const b=e.target.closest('.bitbtn'); if(!b||solved) return;
+  const v=b.dataset.v===''?'1':(b.dataset.v==='1'?'0':'1');
+  b.dataset.v=v; b.textContent=v; b.parentElement.className='';
+});
+$('btab').addEventListener('input',e=>{ if(e.target.tagName==='INPUT') e.target.parentElement.className=''; });
+$('btab').addEventListener('keydown',e=>{ if(e.target.tagName==='INPUT'&&e.key==='Enter') check(); });
+$('decIn').addEventListener('keydown',e=>{ if(e.key==='Enter') check(); });
+
+function say(h,tone){const m=$('msg');m.innerHTML=h;m.className='msg'+(tone?' '+tone:'');}
+
+/* ---------- Prüfen ---------- */
+function check(){
+  if(solved){ say('Diese Aufgabe ist schon gelöst. Weiter mit „Nächste Aufgabe“.','ok'); return; }
+  const p=pvs();
+  if(level==='1'){
+    const btns=[...$('btab').querySelectorAll('.bitbtn')];
+    const vals=btns.map(b=>b.dataset.v===''?0:+b.dataset.v);
+    if(btns.every(b=>b.dataset.v==='')){ say('Trage zuerst deine Binärzahl in die Bit-Zeile ein.',''); return; }
+    const got=vals.reduce((s,b,i)=>s+b*p[i],0);
+    if(got===task.n){
+      btns.forEach(b=>{b.dataset.v=b.dataset.v||'0';b.textContent=b.dataset.v;});
+      win(); return;
+    }
+    tries++;
+    const diff=got>task.n?'zu groß':'zu klein';
+    say('Noch nicht richtig. Deine Binärzahl <span class="mono">'+vals.join('')+'</span> ergibt <b>'+got+'</b>. Das ist '+diff+', gesucht ist '+task.n+'.'+(tries>=2?' Hol dir einen Tipp, wenn du nicht weiterkommst.':''),'bad');
+  } else {
+    const ins=[...$('btab').querySelectorAll('input')];
+    const raw=$('decIn').value.trim();
+    let wrongCells=0;
+    ins.forEach((inp,i)=>{
+      const s=inp.value.trim(); if(s==='') return;
+      const ok=+s===task.bin[i]*p[i];
+      inp.parentElement.className=ok?'ok':'bad'; if(!ok) wrongCells++;
+    });
+    if(raw===''){
+      say(wrongCells?'In der Zeile „Wert“ ist noch etwas falsch (rot markiert). Bei einer <b>1</b> schreibst du den Stellenwert, bei einer <b>0</b> eine 0.':'Schreibe jetzt die Summe in das Feld „Dezimalzahl“.',wrongCells?'bad':'');
+      return;
+    }
+    if(!/^\d+$/.test(raw)){ say('Gib die Dezimalzahl nur mit Ziffern ein.','bad'); return; }
+    if(+raw===task.n){
+      ins.forEach((inp,i)=>{inp.value=task.bin[i]*p[i];inp.parentElement.className='ok';});
+      win(); return;
+    }
+    tries++;
+    say('Die Dezimalzahl stimmt noch nicht.'+(wrongCells?' Schau dir die rot markierten Felder in der Zeile „Wert“ an: Bei einer <b>1</b> zählt der Stellenwert, bei einer <b>0</b> zählt nichts.':' Addiere alle Werte noch einmal in Ruhe.'),'bad');
+  }
+}
+function win(){
+  solved=true; done[level]++; updateCount();
+  const p=pvs(), parts=p.filter((v,i)=>task.bin[i]);
+  const bin=task.bin.join('');
+  let w='';
+  if(level==='1'){
+    let r=task.n;
+    parts.forEach(v=>{w+='<span>'+r+' − <b>'+v+'</b> = '+(r-v)+'</span>'; r-=v;});
+    w+='<span><b>'+task.n+'</b> → <b class="mono">'+bin+'</b></span>';
+  } else {
+    w+='<span class="mono">'+bin+'</span><span>= '+(parts.length?parts.join(' + '):'0')+'</span><span>= <b>'+task.n+'</b></span>';
+  }
+  $('way').innerHTML=w; $('wayBox').hidden=false;
+  say('Richtig! <b>'+(level==='1'?task.n+' = '+bin:bin+' = '+task.n)+'</b>. Rechts siehst du den Rechenweg.','ok');
+}
+function updateCount(){
+  if(level==='info') return;
+  const k=done[level];
+  $('count').textContent=k;
+  $('dots').innerHTML=Array.from({length:Math.max(10,k)},(_,i)=>'<span class="'+(i<k?'done':'')+'"></span>').join('');
+  $('tabSm1').textContent='Übung 1'+(done[1]?' · '+done[1]+' ✓':'');
+  $('tabSm2').textContent='Übung 2'+(done[2]?' · '+done[2]+' ✓':'');
+}
+
+/* ---------- Tipps ---------- */
+function hint(){
+  if(solved){ say('Fertig! Weiter mit „Nächste Aufgabe“.','ok'); return; }
+  const p=pvs(), parts=p.filter((v,i)=>task.bin[i]);
+  hintStage++;
+  if(level==='1'){
+    if(hintStage===1){ say('Welcher ist der <b>größte Stellenwert</b>, der in '+task.n+' hineinpasst? Dort kommt die erste 1 hin.','warn'); return; }
+    let r=task.n, lines=[];
+    const show=Math.min(hintStage-1,parts.length);
+    for(let i=0;i<show;i++){ lines.push(r+' − '+parts[i]+' = '+(r-parts[i])); r-=parts[i]; }
+    say(lines.join(' · ')+(show<parts.length?' … Wie geht es weiter?':' → Der Rest ist 0. Alle anderen Stellen bekommen eine 0.'),'warn');
+  } else {
+    if(hintStage===1){ say('Schau auf jede Stelle: Steht eine <b>1</b> darunter, zählt der Stellenwert. Steht eine <b>0</b> darunter, zählt nichts.','warn'); return; }
+    say('Diese Stellenwerte zählen: <b>'+parts.join(', ')+'</b>. Jetzt musst du sie nur noch addieren.','warn');
+  }
+}
+function clearAll(){
+  if(solved) return;
+  drawTable(); if(level==='2') $('decIn').value='';
+  say('Alles geleert. Versuch es noch einmal.','');
+}
+
+$('checkBtn').addEventListener('click',check);
+$('hintBtn').addEventListener('click',hint);
+$('clearBtn').addEventListener('click',clearAll);
+$('newBtn').addEventListener('click',newTask);
+$('nextBtn').addEventListener('click',newTask);
+
+show('info');
+})();
+</script>
+
+<script>
+/* ==================== ASCII ==================== */
+(function(){
+const $=id=>document.getElementById(id);
+const P=$('asciiPanel');
+const bin8=n=>n.toString(2).padStart(8,'0');
+const bin7=n=>n.toString(2).padStart(7,'0');
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const shown=c=>c===' '?'<span class="sp">Leer</span>':esc(c);
+const T={1:'Text → Dezimal',2:'Text → Binär',3:'Binär → Text'};
+const WORDS={
+  1:['Informatik','Computerraum','Datenverarbeitung','Affe50!','Tastatur','Bildschirm','Maus','Drucker','Schule','Byte','Code','Hallo!','WP7','Pause?'],
+  2:['AYA','ELLA','LYCAN','TOM','MIA','BEN','NOAH','EMMA','LUCA','Leo','Info','Bit'],
+  3:['HALLO','DATEN','ASCII','GEHEIM','INFO IST TOLL','Hallo Welt','Code','Bits und Bytes','ICH KANN ASCII','Super!']
+};
+let lv='info', task=null, solved=false, hint=0;
+const last={1:'',2:'',3:''}, done={1:0,2:0,3:0};
+
+/* ---------- Unterregister ---------- */
+function show(l){
+  lv=l;
+  P.querySelectorAll('.subtab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.lv===l)));
+  $('aInfo').hidden=l!=='info';
+  const w=$('aWork'); w.hidden=l==='info';
+  if(l!=='info'){
+    w.dataset.lv=l; w.setAttribute('aria-labelledby','asub-'+l);
+    const st=getComputedStyle(w);
+    w.style.setProperty('--lv',st.getPropertyValue('--tfg').trim());
+    w.style.setProperty('--lvsoft',st.getPropertyValue('--tbg').trim());
+    $('aKicker').textContent='Übung '+l; $('aTitle').textContent=T[l];
+    $('aOwn').hidden=l!=='3';
+    newTask(); updateCount();
+  }
+}
+P.querySelectorAll('.subtab').forEach(t=>t.addEventListener('click',()=>show(t.dataset.lv)));
+P.querySelectorAll('.station').forEach(s=>s.addEventListener('click',()=>{show(s.dataset.go);P.scrollIntoView({behavior:'smooth',block:'start'});}));
+
+/* ---------- Info: ASCII-Tabelle ---------- */
+const COLS=[2,3,4,5,6,7];
+(function drawTable(){
+  let h='<thead><tr><th>Zeile ↓ / Spalte →</th>'+COLS.map(c=>'<th data-c="'+c+'">'+c.toString(2).padStart(3,'0')+'</th>').join('')+'</tr></thead><tbody>';
+  for(let r=0;r<16;r++){
+    h+='<tr><th data-r="'+r+'">'+r.toString(2).padStart(4,'0')+'</th>';
+    COLS.forEach(c=>{
+      const n=c*16+r;
+      const lab=n===32?'<span class="sp">SP</span>':n===127?'<span class="sp">DEL</span>':esc(String.fromCharCode(n));
+      h+='<td><button data-n="'+n+'" aria-pressed="false" aria-label="Zeichen Nummer '+n+'">'+lab+'</button></td>';
+    });
+    h+='</tr>';
+  }
+  $('aTable').innerHTML=h+'</tbody>';
+})();
+function detail(n){
+  P.querySelectorAll('#aTable button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.n===n)));
+  P.querySelectorAll('#aTable th').forEach(th=>th.classList.toggle('hl',(th.dataset.c!==undefined&&+th.dataset.c===(n>>4))||(th.dataset.r!==undefined&&+th.dataset.r===(n&15))));
+  const name=n===32?'Leerzeichen':n===127?'DEL (Löschen, nicht druckbar)':'„'+esc(String.fromCharCode(n))+'“';
+  const b=bin7(n);
+  $('aDetail').innerHTML='<span><b>Zeichen:</b> '+name+'</span><span>Spalte '+b.slice(0,3)+' + Zeile '+b.slice(3)+' → '+b+'</span><span><b>Dezimal:</b> '+n+' · <b>8 Bit:</b> '+bin8(n)+'</span>';
+}
+$('aTable').addEventListener('click',e=>{const b=e.target.closest('button');if(b)detail(+b.dataset.n);});
+detail(65);
+
+/* ---------- Nachschlage-Karten ---------- */
+(function(){
+  const list=[];
+  for(let n=65;n<=90;n++)list.push(n);
+  for(let n=97;n<=122;n++)list.push(n);
+  for(let n=48;n<=57;n++)list.push(n);
+  [32,33,46,44,63].forEach(n=>list.push(n));
+  $('aLook').innerHTML=list.map(n=>'<div><b>'+(n===32?'<span style="font-size:.7rem">Leer</span>':esc(String.fromCharCode(n)))+'</b>Nr. '+n+'<br>'+bin8(n)+'</div>').join('');
+})();
+
+/* ---------- Aufgaben ---------- */
+function pick(l){const a=WORDS[l];let w;do w=a[Math.floor(Math.random()*a.length)];while(w===last[l]&&a.length>1);last[l]=w;return w;}
+function say(h,tone){const m=$('aMsg');m.innerHTML=h;m.className='msg'+(tone?' '+tone:'');}
+function newTask(){
+  const w=pick(lv);
+  task={w,chars:[...w],codes:[...w].map(c=>c.charCodeAt(0))};
+  solved=false; hint=0;
+  $('aWayBox').hidden=true;
+  const q=$('aTaskQ');
+  if(lv==='1'){$('aTaskLbl').textContent='Schreibe das Wort mit den Dezimalzahlen der Zeichen';q.textContent=w;}
+  else if(lv==='2'){$('aTaskLbl').textContent='Schreibe den Namen mit den Binärzahlen der Buchstaben (8 Bit)';q.textContent=w;}
+  else {$('aTaskLbl').textContent='Entschlüssele die Binärzahlen. Was steht hier?';q.textContent=task.chars.length+' Zeichen';}
+  q.classList.remove('pop'); void q.offsetWidth; q.classList.add('pop');
+  drawCards();
+  say(lv==='1'?'Trage unter jedes Zeichen seine Nummer aus der ASCII-Tabelle ein. Achte auf Groß- und Kleinschreibung.':lv==='2'?'Trage unter jeden Buchstaben seine Binärzahl mit 8 Stellen ein, zum Beispiel A = 01000001.':'Schreibe unter jede Binärzahl das passende Zeichen. Für ein Leerzeichen drückst du die Leertaste.','');
+}
+function drawCards(){
+  $('aCards').innerHTML=task.chars.map((c,i)=>{
+    if(lv==='1') return '<div class="acard"><div class="top">'+shown(c)+'</div><input data-i="'+i+'" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Dezimalzahl für Zeichen '+(i+1)+'"></div>';
+    if(lv==='2') return '<div class="acard wide"><div class="top">'+shown(c)+'</div><input data-i="'+i+'" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="8 Bit" aria-label="Binärzahl für Zeichen '+(i+1)+'"></div>';
+    return '<div class="acard wide"><div class="top small">'+bin8(task.codes[i])+'</div><input data-i="'+i+'" maxlength="1" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Zeichen '+(i+1)+'"></div>';
+  }).join('');
+}
+$('aCards').addEventListener('input',e=>{
+  const inp=e.target; if(inp.tagName!=='INPUT')return;
+  inp.parentElement.classList.remove('ok','bad');
+  const max=+inp.maxLength;
+  if(inp.value.length>=max&&lv!=='1'){const nx=$('aCards').querySelector('input[data-i="'+(+inp.dataset.i+1)+'"]');if(nx)nx.focus();}
+});
+$('aCards').addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.key==='Enter')check();});
+
+function ok(i,v){
+  const n=task.codes[i], c=task.chars[i];
+  if(lv==='1') return /^\d+$/.test(v)&&+v===n;
+  if(lv==='2') return v===bin8(n);
+  return v===c||(c===' '&&(v==='␣'||v==='_'));
+}
+function check(){
+  if(solved){say('Diese Aufgabe ist schon gelöst. Weiter mit „Nächste Aufgabe“.','ok');return;}
+  const ins=[...$('aCards').querySelectorAll('input')];
+  const vals=ins.map(x=>lv==='3'?x.value:x.value.trim());
+  if(vals.every(v=>v==='')){say('Trage zuerst etwas in die Felder ein.','');return;}
+  let wrong=0, empty=0, notes=new Set();
+  ins.forEach((inp,i)=>{
+    const v=vals[i]; const card=inp.parentElement;
+    if(v===''&&!(lv==='3'&&false)){empty++;card.classList.remove('ok','bad');return;}
+    if(ok(i,v)){card.classList.add('ok');card.classList.remove('bad');return;}
+    wrong++; card.classList.add('bad'); card.classList.remove('ok');
+    const n=task.codes[i];
+    if(lv==='1'&&/^\d+$/.test(v)&&Math.abs(+v-n)===32) notes.add('Bei einem Zeichen sind Groß- und Kleinbuchstabe verwechselt: Sie liegen genau 32 auseinander.');
+    if(lv==='2'){
+      if(/^[01]{7}$/.test(v)&&'0'+v===bin8(n)) notes.add('Denke an <b>8 Stellen</b>: Vorne fehlt noch eine 0.');
+      else if(!/^[01]*$/.test(v)) notes.add('Eine Binärzahl besteht nur aus 0 und 1.');
+      else if(/^[01]{8}$/.test(v)&&Math.abs(parseInt(v,2)-n)===32) notes.add('Bei einem Buchstaben ist groß und klein verwechselt (das dritte Bit von links).');
+    }
+    if(lv==='3'&&v.toLowerCase()===task.chars[i].toLowerCase()) notes.add('Achte auf Groß- und Kleinschreibung: 010… sind Großbuchstaben, 011… Kleinbuchstaben.');
+  });
+  if(!wrong&&!empty){win();return;}
+  let m=wrong?(wrong===1?'Ein Feld ist noch falsch (rot markiert).':wrong+' Felder sind noch falsch (rot markiert).'):'Bisher alles richtig!';
+  if(empty) m+=' '+(empty===1?'Ein Feld ist':empty+' Felder sind')+' noch leer.';
+  if(notes.size) m+=' '+[...notes].join(' ');
+  say(m,wrong?'bad':'warn');
+}
+function win(){
+  solved=true; done[lv]++; updateCount();
+  let w;
+  if(lv==='1') w='<span>'+esc(task.w)+'</span><span>'+task.codes.join(' ')+'</span>';
+  else if(lv==='2') w='<span>'+esc(task.w)+'</span>'+task.codes.map((n,i)=>'<span>'+esc(task.chars[i])+' = '+n+' = '+bin8(n)+'</span>').join('');
+  else w='<span>„'+esc(task.w)+'“</span>';
+  $('aWay').innerHTML=w; $('aWayBox').hidden=false;
+  say('Richtig! '+(lv==='3'?'Dort steht: <b>„'+esc(task.w)+'“</b>.':'Alle Zeichen stimmen.')+' Rechts siehst du die Lösung.','ok');
+}
+function updateCount(){
+  if(lv==='info')return;
+  const k=done[lv];
+  $('aCount').textContent=k;
+  $('aDots').innerHTML=Array.from({length:Math.max(10,k)},(_,i)=>'<span class="'+(i<k?'done':'')+'"></span>').join('');
+  [1,2,3].forEach(n=>$('aSm'+n).textContent='Übung '+n+(done[n]?' · '+done[n]+' ✓':''));
+}
+
+/* ---------- Tipps ---------- */
+function firstOpen(){
+  const ins=[...$('aCards').querySelectorAll('input')];
+  for(let i=0;i<ins.length;i++){const v=lv==='3'?ins[i].value:ins[i].value.trim();if(!ok(i,v))return i;}
+  return -1;
+}
+function charHint(c,n){
+  if(c===' ') return 'Das Leerzeichen hat die Nummer 32.';
+  if(c>='A'&&c<='Z'){const p=n-64;return '„'+c+'“ ist der '+p+'. Buchstabe im Alphabet. Großbuchstaben: 64 + '+p+' = '+n+'.';}
+  if(c>='a'&&c<='z'){const p=n-96;return '„'+c+'“ ist der '+p+'. Buchstabe im Alphabet. Kleinbuchstaben: 96 + '+p+' = '+n+'.';}
+  if(c>='0'&&c<='9') return 'Die Ziffern beginnen bei 48 (für die 0). „'+c+'“ hat also die Nummer 48 + '+c+' = '+n+'.';
+  return '„'+esc(c)+'“ ist ein Sonderzeichen. Schau in der ASCII-Tabelle nach: Es hat die Nummer '+n+'.';
+}
+function sumParts(n){const p=[128,64,32,16,8,4,2,1].filter(v=>n&v);return p.join(' + ');}
+function doHint(){
+  if(solved){say('Fertig! Weiter mit „Nächste Aufgabe“.','ok');return;}
+  hint++;
+  if(hint===1){
+    if(lv==='1') say('Großbuchstaben beginnen bei <b>A = 65</b>, Kleinbuchstaben bei <b>a = 97</b>. Danach zählst du im Alphabet einfach weiter.','warn');
+    else if(lv==='2') say('Suche zuerst die Dezimalzahl des Buchstabens. Wandle sie dann wie beim Binärcode in eine Binärzahl mit 8 Stellen um. Großbuchstaben beginnen immer mit <b>010</b>, Kleinbuchstaben mit <b>011</b>.','warn');
+    else say('Beginnt die Binärzahl mit <b>010</b>, ist es ein Großbuchstabe, bei <b>011</b> ein Kleinbuchstabe. Die <b>hinteren 5 Bit</b> ergeben die Nummer im Alphabet. 00100000 ist das Leerzeichen.','warn');
+    return;
+  }
+  const i=firstOpen(); if(i<0){say('Alles, was du eingetragen hast, stimmt. Fülle noch die leeren Felder aus.','warn');return;}
+  const c=task.chars[i], n=task.codes[i];
+  if(lv==='1') say('Zeichen '+(i+1)+': '+charHint(c,n),'warn');
+  else if(lv==='2') say('Zeichen '+(i+1)+': '+charHint(c,n)+' Und '+n+' = '+sumParts(n)+'.','warn');
+  else {
+    const b=bin8(n);
+    if(/[A-Za-z]/.test(c)){const p=n&31;say('Zeichen '+(i+1)+': '+b+'. Die hinteren 5 Bit '+b.slice(3)+' ergeben '+p+'. Das ist der '+p+'. Buchstabe im Alphabet, '+(b.startsWith('010')?'als Großbuchstabe.':'als Kleinbuchstabe.'),'warn');}
+    else say('Zeichen '+(i+1)+': '+b+' = '+n+'. '+charHint(c,n),'warn');
+  }
+}
+function clearAll(){if(solved)return;drawCards();say('Alles geleert. Versuch es noch einmal.','');}
+
+$('aCheck').addEventListener('click',check);
+$('aHint').addEventListener('click',doHint);
+$('aClear').addEventListener('click',clearAll);
+$('aNew').addEventListener('click',newTask);
+$('aNext').addEventListener('click',newTask);
+
+/* ---------- Eigene Geheimbotschaft ---------- */
+function own(){
+  const s=$('aOwnIn').value;
+  const okChars=[...s].filter(c=>c.charCodeAt(0)>=32&&c.charCodeAt(0)<=126);
+  const bad=[...s].filter(c=>!(c.charCodeAt(0)>=32&&c.charCodeAt(0)<=126));
+  $('aOwnOut').textContent=okChars.length?okChars.map(c=>bin8(c.charCodeAt(0))).join(' '):'Hier erscheinen die Binärzahlen.';
+  $('aOwnNote').innerHTML=bad.length?'Diese Zeichen gibt es im ASCII-Code nicht und werden weggelassen: <b>'+esc([...new Set(bad)].join(' '))+'</b>. Schreibe zum Beispiel „ae“ statt „ä“.':'';
+}
+$('aOwnIn').addEventListener('input',own); own();
+$('aOwnCopy').addEventListener('click',()=>{
+  const t=$('aOwnOut').textContent;
+  try{navigator.clipboard.writeText(t).then(()=>{$('aOwnNote').textContent='Kopiert.';},()=>sel());}catch(e){sel();}
+  function sel(){const r=document.createRange();r.selectNodeContents($('aOwnOut'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('aOwnNote').textContent='Markiert. Kopiere mit Strg + C.';}
+});
+
+show('info');
+})();
+</script>
+
+<script>
+/* ==================== Caesar ==================== */
+(function(){
+const $=id=>document.getElementById(id);
+const P=$('caesarPanel');
+const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ', STEP=360/26;
+const mod=(n,m)=>((n%m)+m)%m;
+const enc=(s,k)=>[...s].map(c=>{const i=A.indexOf(c);return i<0?c:A[mod(i+k,26)];}).join('');
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+/* ---------- Drehbare Scheibe ---------- */
+function makeDisc(host,size){
+  let rot=0, sel=-1, drag=null;
+  const key=()=>mod(-Math.round(rot/STEP),26);
+  let h='<div class="discwrap"><svg class="disc" viewBox="-122 -122 244 244" width="'+size+'" height="'+size+'" role="img" aria-label="Caesar-Scheibe">';
+  h+='<circle r="120" fill="#fff" stroke="#334155" stroke-width="2"/>';
+  h+='<path d="M-9 -121 L9 -121 L0 -112 Z" fill="#c98a12"/>';
+  h+='<g class="outer">';
+  for(let i=0;i<26;i++){const a=i*STEP;
+    h+='<g transform="rotate('+a+')"><rect class="selbg" data-o="'+i+'" x="-10" y="-117" width="20" height="26" rx="5" opacity="0"/><line x1="0" y1="-120" x2="0" y2="-112" stroke="#c5ccd6" transform="rotate('+(STEP/2)+')"/><text class="ol" data-o="'+i+'" x="0" y="-98" text-anchor="middle">'+A[i]+'</text></g>';}
+  h+='</g><g class="inner"><circle r="88" fill="#1e293b"/><circle r="88" fill="none" stroke="#f5b700" stroke-width="2"/>';
+  for(let j=0;j<26;j++){const a=j*STEP;
+    h+='<g transform="rotate('+a+')"><line x1="0" y1="-88" x2="0" y2="-58" stroke="#334155" transform="rotate('+(STEP/2)+')"/><text class="il" data-i="'+j+'" x="0" y="-70" text-anchor="middle">'+A[j]+'</text></g>';}
+  h+='<circle r="40" fill="#334155"/></g>';
+  h+='<circle r="30" fill="#fff" stroke="#334155" stroke-width="2"/><text class="hub" x="0" y="7" text-anchor="middle" style="font-family:var(--f-head);font-weight:600;font-size:20px;fill:#1e293b">0</text>';
+  h+='</svg>';
+  h+='<div class="disckey"></div><div class="btnrow" style="justify-content:center"><button class="btn" data-d="1">⟲ nach links</button><button class="btn" data-d="-1">nach rechts ⟳</button><button class="btn" data-d="0">Auf 0</button></div><div class="discinfo muted"></div></div>';
+  host.innerHTML=h;
+  const svg=host.querySelector('svg'), inner=svg.querySelector('.inner');
+  function render(){
+    inner.style.transform='rotate('+rot+'deg)';
+    const k=key();
+    svg.querySelector('.hub').textContent=k;
+    host.querySelector('.disckey').textContent='Schlüssel '+k+'  ·  A → '+A[k];
+    svg.querySelectorAll('.ol').forEach(t=>t.classList.toggle('sel',+t.dataset.o===sel));
+    svg.querySelectorAll('.selbg').forEach(t=>t.setAttribute('opacity',+t.dataset.o===sel?'1':'0'));
+    svg.querySelectorAll('.il').forEach(t=>t.classList.toggle('sel',sel>=0&&+t.dataset.i===mod(sel+k,26)));
+    host.querySelector('.discinfo').innerHTML=sel>=0?'Klartext <b>'+A[sel]+'</b> → Geheimtext <b>'+A[mod(sel+k,26)]+'</b>':'Tippe außen auf einen Buchstaben.';
+  }
+  function snap(){rot=Math.round(rot/STEP)*STEP;render();}
+  host.querySelectorAll('[data-d]').forEach(b=>b.addEventListener('click',()=>{const d=+b.dataset.d;if(d===0){rot=Math.round(rot/360)*360;}else rot-=d*STEP;render();}));
+  svg.addEventListener('click',e=>{const t=e.target.closest('[data-o]');if(t){sel=+t.dataset.o===sel?-1:+t.dataset.o;render();}});
+  const ang=e=>{const r=svg.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI;};
+  inner.addEventListener('pointerdown',e=>{drag={a0:ang(e),r0:rot};svg.classList.add('dragging');inner.setPointerCapture(e.pointerId);});
+  inner.addEventListener('pointermove',e=>{if(!drag)return;let d=ang(e)-drag.a0;if(d>180)d-=360;if(d<-180)d+=360;rot=drag.r0+d;drag.r0=rot;drag.a0=ang(e);render();});
+  const end=()=>{if(!drag)return;drag=null;svg.classList.remove('dragging');snap();};
+  inner.addEventListener('pointerup',end); inner.addEventListener('pointercancel',end);
+  render();
+  return {reset(){rot=0;sel=-1;render();}};
+}
+makeDisc($('cDiscBig'),340);
+const small=makeDisc($('cDiscSmall'),260);
+
+/* ---------- Alphabet-Streifen ---------- */
+let sk=5, ss=-1;
+function drawStrip(){
+  let h='<span class="rl">Klartext</span>'+[...A].map((c,i)=>'<span data-s="'+i+'" style="cursor:pointer" class="'+(i===ss?'hl':'')+'">'+c+'</span>').join('');
+  h+='<span class="rl">Geheimtext</span>'+[...A].map((c,i)=>'<span class="g'+(i===ss?' hl':'')+'">'+A[mod(i+sk,26)]+'</span>').join('');
+  $('cStrip').innerHTML=h; $('cStripKey').textContent='Schlüssel '+sk;
+}
+$('cStrip').addEventListener('click',e=>{const t=e.target.closest('[data-s]');if(t){ss=+t.dataset.s===ss?-1:+t.dataset.s;drawStrip();}});
+$('cStripMinus').addEventListener('click',()=>{sk=mod(sk-1,26);drawStrip();});
+$('cStripPlus').addEventListener('click',()=>{sk=mod(sk+1,26);drawStrip();});
+drawStrip();
+
+/* ---------- Aufgaben ---------- */
+const T={1:'Verschlüsseln',2:'Entschlüsseln',3:'Doppelt verschlüsseln'};
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const POOL1=[['FREUND',7],['ELEMENT',7],['MASCHINE',7],['SCHULE',0],['COMPUTER',0],['ROM',0],['LEGION',0],['KAISER',0],['TASTATUR',0],['DATEN',0],['GEHEIMNIS',0],['SOLDAT',0]];
+const POOL2=[['QZCZX',5,1],['XYFIY',5,1],['SFYZW',5,1],['RJNS HTRUZYJW BTQQYJ LJXYJWS SNHMY XYFWYJS',5,1],['MFXY IZ IJS XYJHPJW JNSLJXYJHPY?',5,1],['VENI VIDI VICI',0],['ANGRIFF IM MORGENGRAUEN',0],['BROT UND SPIELE',0],['TREFFPUNKT AM FORUM',0],['DIE GALLIER KOMMEN',0],['ALLE WEGE FUEHREN NACH ROM',0]];
+const POOL3=['HAUSARBEIT','LEGIONAER','INFORMATIK','SCHLUESSEL','NACHRICHT','RUBIKON'];
+let lv='info', task=null, solved=false, hint=0, step=0;
+const last={1:-1,2:-1,3:-1}, done={1:0,2:0,3:0};
+const pickIdx=(n,l)=>{let i;do i=Math.floor(Math.random()*n);while(i===last[l]&&n>1);last[l]=i;return i;};
+function say(h,tone){const m=$('cMsg');m.innerHTML=h;m.className='msg'+(tone?' '+tone:'');}
+
+function show(l){
+  lv=l;
+  P.querySelectorAll('.subtab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.lv===l)));
+  $('cInfo').hidden=l!=='info'; $('cDiscView').hidden=l!=='disc';
+  const w=$('cWork'); w.hidden=!(l==='1'||l==='2'||l==='3');
+  if(!w.hidden){
+    w.dataset.lv=l; w.setAttribute('aria-labelledby','csub-'+l);
+    const st=getComputedStyle(w);
+    w.style.setProperty('--lv',st.getPropertyValue('--tfg').trim());
+    w.style.setProperty('--lvsoft',st.getPropertyValue('--tbg').trim());
+    $('cKicker').textContent='Übung '+l; $('cTitle').textContent=T[l];
+    newTask(); updateCount();
+  }
+}
+P.querySelectorAll('.subtab').forEach(t=>t.addEventListener('click',()=>show(t.dataset.lv)));
+P.querySelectorAll('.station').forEach(s=>s.addEventListener('click',()=>{show(s.dataset.go);P.scrollIntoView({behavior:'smooth',block:'start'});}));
+
+function cardsHTML(src,row,disabled){
+  return '<div class="acards">'+[...src].map((c,i)=>{
+    if(c===' ') return '<span class="cgap" aria-hidden="true"></span>';
+    if(A.indexOf(c)<0) return '<div class="acard"><div class="top">'+esc(c)+'</div><input value="'+esc(c)+'" disabled aria-label="Satzzeichen"></div>';
+    return '<div class="acard"><div class="top">'+c+'</div><input data-r="'+row+'" data-i="'+i+'" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Buchstabe '+(i+1)+'"'+(disabled?' disabled':'')+'></div>';
+  }).join('')+'</div>';
+}
+function newTask(){
+  solved=false; hint=0; step=0;
+  $('cWayBox').hidden=true; $('cMC').hidden=true; $('cMC').innerHTML='';
+  $('cCheck').hidden=false; $('cClear').hidden=false; $('cHint').hidden=false;
+  const q=$('cTaskQ');
+  if(lv==='1'){
+    const [w,k0]=POOL1[pickIdx(POOL1.length,1)]; const k=k0||rnd(3,12);
+    task={rows:[{src:w,k,sol:enc(w,k)}]};
+    $('cTaskLbl').textContent='Verschlüssele das Wort';q.textContent=w;$('cTaskKey').textContent='Schlüssel '+k;
+    say('Stelle die Scheibe auf Schlüssel '+k+'. Suche jeden Buchstaben außen und schreibe den Buchstaben von innen darunter.','');
+  } else if(lv==='2'){
+    const [w0,k0,isCipher]=POOL2[pickIdx(POOL2.length,2)]; const k=k0||rnd(3,12);
+    const c=isCipher?w0:enc(w0,k);
+    task={rows:[{src:c,k,sol:enc(c,-k)}]};
+    $('cTaskLbl').textContent=c.length>16?(c.indexOf('?')>0?'Antwort des zweiten Legionärs':'Nachricht des ersten Legionärs'):'Entschlüssele die Nachricht';
+    q.textContent=c.length>16?'Dialog der Legionäre':c;
+    $('cTaskKey').textContent='Schlüssel '+k+' (innere Scheibe '+k+' Stellen nach links gedreht)';
+    say('Stelle die Scheibe auf Schlüssel '+k+'. Suche jeden Buchstaben <b>innen</b> und schreibe den Buchstaben von <b>außen</b> darunter.','');
+  } else {
+    const fixed=Math.random()<.35;
+    const w=fixed?'HAUSARBEIT':POOL3[pickIdx(POOL3.length,3)];
+    const a=fixed?7:rnd(3,9), b=fixed?2:rnd(1,5);
+    task={a,b,rows:[{src:w,k:a,sol:enc(w,a),lab:'a) Verschlüssele <b>'+w+'</b> mit Schlüssel <b>'+a+'</b>'},null,{src:w,k:a+b,sol:enc(w,a+b),lab:'c) Verschlüssele <b>'+w+'</b> mit Schlüssel <b>'+(a+b)+'</b>'}]};
+    task.rows[1]={src:task.rows[0].sol,k:b,sol:enc(task.rows[0].sol,b),lab:'b) Verschlüssele dein Ergebnis aus a) noch einmal mit Schlüssel <b>'+b+'</b>'};
+    $('cTaskLbl').textContent='Zweimal verschlüsseln';q.textContent=w;$('cTaskKey').textContent='Schlüssel '+a+', dann '+b;
+    say('Löse zuerst Teil a). Danach erscheint Teil b).','');
+  }
+  q.classList.remove('pop'); void q.offsetWidth; q.classList.add('pop');
+  drawRows();
+}
+function drawRows(){
+  if(lv!=='3'){ $('cRows').innerHTML='<div class="karo">'+cardsHTML(task.rows[0].src,0)+'</div>'; return; }
+  let h='';
+  for(let r=0;r<=Math.min(step,2);r++){
+    const row=task.rows[r];
+    h+='<div class="crow"><span class="lbl" style="text-transform:none;font-size:.95rem;letter-spacing:0;color:var(--ink)">'+row.lab+'</span><div class="karo">'+cardsHTML(row.src,r,r<step)+'</div></div>';
+  }
+  $('cRows').innerHTML=h;
+  if(step>0) for(let r=0;r<step&&r<3;r++) fillRow(r);
+}
+function fillRow(r){ $('cRows').querySelectorAll('input[data-r="'+r+'"]').forEach(inp=>{inp.value=task.rows[r].sol[+inp.dataset.i];inp.parentElement.classList.add('ok');}); }
+$('cRows').addEventListener('input',e=>{
+  const inp=e.target; if(inp.tagName!=='INPUT')return;
+  inp.value=inp.value.toUpperCase(); inp.parentElement.classList.remove('ok','bad');
+  if(inp.value){const all=[...$('cRows').querySelectorAll('input[data-r="'+inp.dataset.r+'"]:not([disabled])')];const n=all[all.indexOf(inp)+1];if(n)n.focus();}
+});
+$('cRows').addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.key==='Enter')check();});
+
+const curRow=()=>lv==='3'?step:0;
+function check(){
+  if(solved){say('Diese Aufgabe ist schon gelöst. Weiter mit „Nächste Aufgabe“.','ok');return;}
+  if(lv==='3'&&step===3){say('Wähle unten die richtige Aussage aus.','');return;}
+  const r=curRow(), row=task.rows[r];
+  const ins=[...$('cRows').querySelectorAll('input[data-r="'+r+'"]')];
+  if(ins.every(x=>!x.value)){say('Trage zuerst Buchstaben ein.','');return;}
+  let wrong=0, empty=0, back=0, fwd=0;
+  ins.forEach(inp=>{
+    const i=+inp.dataset.i, want=row.sol[i], v=inp.value;
+    if(!v){empty++;return;}
+    if(v===want){inp.parentElement.classList.add('ok');return;}
+    wrong++; inp.parentElement.classList.add('bad');
+    const src=A.indexOf(row.src[i]), got=A.indexOf(v);
+    if(lv==='2'&&got===mod(src+row.k,26)) fwd++;
+    if(lv!=='2'&&got===mod(src-row.k,26)) back++;
+  });
+  if(!wrong&&!empty){
+    if(lv!=='3'){win();return;}
+    step++; drawRows();
+    if(step===1) say('Richtig! Jetzt Teil b): Verschlüssele dein Ergebnis noch einmal mit Schlüssel '+task.b+'.','ok');
+    else if(step===2) say('Richtig! Jetzt Teil c): Verschlüssele das ursprüngliche Wort mit Schlüssel '+(task.a+task.b)+'.','ok');
+    else { say('Richtig! Vergleiche die Ergebnisse von b) und c). Was fällt dir auf?','ok'); showMC(); }
+    hint=0; return;
+  }
+  let m=wrong?(wrong===1?'Ein Buchstabe ist noch falsch (rot markiert).':wrong+' Buchstaben sind noch falsch (rot markiert).'):'Bisher alles richtig!';
+  if(empty) m+=' '+(empty===1?'Ein Feld ist':empty+' Felder sind')+' noch leer.';
+  if(fwd) m+=' Achte auf die Richtung: Beim <b>Entschlüsseln</b> gehst du im Alphabet <b>zurück</b>.';
+  if(back) m+=' Achte auf die Richtung: Beim <b>Verschlüsseln</b> gehst du im Alphabet <b>weiter</b>.';
+  say(m,wrong?'bad':'warn');
+}
+function showMC(){
+  const a=task.a,b=task.b;
+  const opts=[
+    ['Das doppelt verschlüsselte Wort ist schwerer zu entschlüsseln, weil zweimal verschlüsselt wurde.',false,'Schau noch einmal auf b) und c): Die Ergebnisse sind gleich.'],
+    ['Es ist gleich schwer. Eine Verschiebung um '+a+' und danach um '+b+' ist dasselbe wie eine Verschiebung um '+(a+b)+'. Man braucht nur einen Entschlüsselungsvorgang.',true,''],
+    ['Das doppelt verschlüsselte Wort ist leichter zu entschlüsseln, weil die Schlüssel kleiner sind.',false,'Die Schlüssel werden zusammengezählt. Das Ergebnis ist dasselbe wie mit Schlüssel '+(a+b)+'.']
+  ].sort(()=>Math.random()-.5);
+  $('cMC').innerHTML='<span class="lbl">d) Ist ein doppelt verschlüsseltes Wort schwerer zu entschlüsseln?</span>'+opts.map((o,i)=>'<button data-k="'+i+'">'+o[0]+'</button>').join('');
+  $('cMC').hidden=false; $('cCheck').hidden=true; $('cClear').hidden=true; $('cHint').hidden=true;
+  $('cMC').querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{
+    if(solved)return;
+    const o=opts[+btn.dataset.k];
+    if(o[1]){btn.classList.add('ok');win();}
+    else{btn.classList.add('bad');say(o[2],'bad');}
+  }));
+}
+function win(){
+  solved=true; done[lv]++; updateCount();
+  let w;
+  if(lv==='1') w='<span>'+task.rows[0].src+'</span><span>+'+task.rows[0].k+' → <b>'+task.rows[0].sol+'</b></span>';
+  else if(lv==='2') w='<span>'+esc(task.rows[0].src)+'</span><span>−'+task.rows[0].k+' → <b>'+esc(task.rows[0].sol)+'</b></span>';
+  else w='<span>a) '+task.rows[0].sol+'</span><span>b) '+task.rows[1].sol+'</span><span>c) '+task.rows[2].sol+'</span><span><b>'+task.a+' + '+task.b+' = '+(task.a+task.b)+'</b>: gleich schwer zu knacken.</span>';
+  $('cWay').innerHTML=w; $('cWayBox').hidden=false;
+  say(lv==='2'?'Richtig entschlüsselt: <b>„'+esc(task.rows[0].sol)+'“</b>':lv==='3'?'Genau! Zwei Caesar-Verschiebungen hintereinander sind wieder nur <b>eine</b> Caesar-Verschiebung. Doppelt verschlüsseln macht die Nachricht also nicht sicherer.':'Richtig verschlüsselt: <b>'+task.rows[0].sol+'</b>','ok');
+}
+function updateCount(){
+  if(!['1','2','3'].includes(lv))return;
+  const k=done[lv];
+  $('cCount').textContent=k;
+  $('cDots').innerHTML=Array.from({length:Math.max(10,k)},(_,i)=>'<span class="'+(i<k?'done':'')+'"></span>').join('');
+  [1,2,3].forEach(n=>$('cSm'+n).textContent='Übung '+n+(done[n]?' · '+done[n]+' ✓':''));
+}
+function doHint(){
+  if(solved){say('Fertig! Weiter mit „Nächste Aufgabe“.','ok');return;}
+  const r=curRow(), row=task.rows[r]; hint++;
+  const dec=lv==='2';
+  if(hint===1){
+    say('Stelle die Scheibe auf Schlüssel <b>'+row.k+'</b>. '+(dec?'Suche den Buchstaben <b>innen</b> und lies außen ab. Ohne Scheibe: Gehe im Alphabet '+row.k+' Stellen <b>zurück</b>.':'Suche den Buchstaben <b>außen</b> und lies innen ab. Ohne Scheibe: Gehe im Alphabet '+row.k+' Stellen <b>weiter</b>.')+' Nach Z kommt wieder A.','warn');
+    return;
+  }
+  const ins=[...$('cRows').querySelectorAll('input[data-r="'+r+'"]')];
+  const f=ins.find(x=>x.value!==row.sol[+x.dataset.i]);
+  if(!f){say('Alles, was du eingetragen hast, stimmt.','warn');return;}
+  const i=+f.dataset.i, s=A.indexOf(row.src[i]), d=dec?-1:1;
+  const chain=Array.from({length:row.k},(_,j)=>A[mod(s+d*(j+1),26)]);
+  say('Buchstabe '+(i+1)+': <b>'+row.src[i]+'</b> '+(dec?'−':'+')+' '+row.k+' → '+chain.join(' ')+' → <b>'+row.sol[i]+'</b>','warn');
+  f.value=''; f.focus();
+}
+function clearAll(){if(solved)return;$('cRows').querySelectorAll('input[data-r="'+curRow()+'"]:not([disabled])').forEach(x=>{x.value='';x.parentElement.classList.remove('ok','bad');});say('Geleert. Versuch es noch einmal.','');}
+$('cCheck').addEventListener('click',check);
+$('cHint').addEventListener('click',doHint);
+$('cClear').addEventListener('click',clearAll);
+$('cNew').addEventListener('click',newTask);
+$('cNext').addEventListener('click',newTask);
+
+show('info');
+})();
+</script>
+
+<script>
+/* QR-Code-Erzeugung: QRCode for JavaScript, (c) 2009 Kazuhiko Arase, MIT-Lizenz (über qrcode-terminal). */
+window.QRLib=(function(){var M={};var F={};
+F["QR8bitByte"]=function(module,exports,require){
+var QRMode = require('./QRMode');
+
+function QR8bitByte(data) {
+	this.mode = QRMode.MODE_8BIT_BYTE;
+	this.data = data;
+}
+
+QR8bitByte.prototype = {
+
+	getLength : function() {
+		return this.data.length;
+	},
+	
+	write : function(buffer) {
+		for (var i = 0; i < this.data.length; i++) {
+			// not JIS ...
+			buffer.put(this.data.charCodeAt(i), 8);
+		}
+	}
+};
+
+module.exports = QR8bitByte;
+
+};
+F["QRBitBuffer"]=function(module,exports,require){
+function QRBitBuffer() {
+	this.buffer = [];
+	this.length = 0;
+}
+
+QRBitBuffer.prototype = {
+
+	get : function(index) {
+		var bufIndex = Math.floor(index / 8);
+		return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+	},
+	
+	put : function(num, length) {
+		for (var i = 0; i < length; i++) {
+			this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+		}
+	},
+	
+	getLengthInBits : function() {
+		return this.length;
+	},
+	
+	putBit : function(bit) {
+	
+		var bufIndex = Math.floor(this.length / 8);
+		if (this.buffer.length <= bufIndex) {
+			this.buffer.push(0);
+		}
+	
+		if (bit) {
+			this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+		}
+	
+		this.length++;
+	}
+};
+
+module.exports = QRBitBuffer;
+
+};
+F["QRErrorCorrectLevel"]=function(module,exports,require){
+module.exports = {
+	L : 1,
+	M : 0,
+	Q : 3,
+	H : 2
+};
+
+
+};
+F["QRMaskPattern"]=function(module,exports,require){
+module.exports = {
+	PATTERN000 : 0,
+	PATTERN001 : 1,
+	PATTERN010 : 2,
+	PATTERN011 : 3,
+	PATTERN100 : 4,
+	PATTERN101 : 5,
+	PATTERN110 : 6,
+	PATTERN111 : 7
+};
+
+};
+F["QRMath"]=function(module,exports,require){
+var QRMath = {
+
+	glog : function(n) {
+	
+		if (n < 1) {
+			throw new Error("glog(" + n + ")");
+		}
+		
+		return QRMath.LOG_TABLE[n];
+	},
+	
+	gexp : function(n) {
+	
+		while (n < 0) {
+			n += 255;
+		}
+	
+		while (n >= 256) {
+			n -= 255;
+		}
+	
+		return QRMath.EXP_TABLE[n];
+	},
+	
+	EXP_TABLE : new Array(256),
+	
+	LOG_TABLE : new Array(256)
+
+};
+	
+for (var i = 0; i < 8; i++) {
+	QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+	QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+		^ QRMath.EXP_TABLE[i - 5]
+		^ QRMath.EXP_TABLE[i - 6]
+		^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+	QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
+
+module.exports = QRMath;
+
+};
+F["QRMode"]=function(module,exports,require){
+module.exports = {
+    MODE_NUMBER :       1 << 0,
+    MODE_ALPHA_NUM :    1 << 1,
+    MODE_8BIT_BYTE :    1 << 2,
+    MODE_KANJI :        1 << 3
+};
+
+};
+F["QRPolynomial"]=function(module,exports,require){
+var QRMath = require('./QRMath');
+
+function QRPolynomial(num, shift) {
+	if (num.length === undefined) {
+		throw new Error(num.length + "/" + shift);
+	}
+
+	var offset = 0;
+
+	while (offset < num.length && num[offset] === 0) {
+		offset++;
+	}
+
+	this.num = new Array(num.length - offset + shift);
+	for (var i = 0; i < num.length - offset; i++) {
+		this.num[i] = num[i + offset];
+	}
+}
+
+QRPolynomial.prototype = {
+
+	get : function(index) {
+		return this.num[index];
+	},
+	
+	getLength : function() {
+		return this.num.length;
+	},
+	
+	multiply : function(e) {
+	
+		var num = new Array(this.getLength() + e.getLength() - 1);
+	
+		for (var i = 0; i < this.getLength(); i++) {
+			for (var j = 0; j < e.getLength(); j++) {
+				num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+			}
+		}
+	
+		return new QRPolynomial(num, 0);
+	},
+	
+	mod : function(e) {
+	
+		if (this.getLength() - e.getLength() < 0) {
+			return this;
+		}
+	
+		var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+	
+		var num = new Array(this.getLength() );
+		
+		for (var i = 0; i < this.getLength(); i++) {
+			num[i] = this.get(i);
+		}
+		
+		for (var x = 0; x < e.getLength(); x++) {
+			num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+		}
+	
+		// recursive call
+		return new QRPolynomial(num, 0).mod(e);
+	}
+};
+
+module.exports = QRPolynomial;
+
+};
+F["QRRSBlock"]=function(module,exports,require){
+var QRErrorCorrectLevel = require('./QRErrorCorrectLevel');
+
+function QRRSBlock(totalCount, dataCount) {
+	this.totalCount = totalCount;
+	this.dataCount  = dataCount;
+}
+
+QRRSBlock.RS_BLOCK_TABLE = [
+
+	// L
+	// M
+	// Q
+	// H
+
+	// 1
+	[1, 26, 19],
+	[1, 26, 16],
+	[1, 26, 13],
+	[1, 26, 9],
+	
+	// 2
+	[1, 44, 34],
+	[1, 44, 28],
+	[1, 44, 22],
+	[1, 44, 16],
+
+	// 3
+	[1, 70, 55],
+	[1, 70, 44],
+	[2, 35, 17],
+	[2, 35, 13],
+
+	// 4		
+	[1, 100, 80],
+	[2, 50, 32],
+	[2, 50, 24],
+	[4, 25, 9],
+	
+	// 5
+	[1, 134, 108],
+	[2, 67, 43],
+	[2, 33, 15, 2, 34, 16],
+	[2, 33, 11, 2, 34, 12],
+	
+	// 6
+	[2, 86, 68],
+	[4, 43, 27],
+	[4, 43, 19],
+	[4, 43, 15],
+	
+	// 7		
+	[2, 98, 78],
+	[4, 49, 31],
+	[2, 32, 14, 4, 33, 15],
+	[4, 39, 13, 1, 40, 14],
+	
+	// 8
+	[2, 121, 97],
+	[2, 60, 38, 2, 61, 39],
+	[4, 40, 18, 2, 41, 19],
+	[4, 40, 14, 2, 41, 15],
+	
+	// 9
+	[2, 146, 116],
+	[3, 58, 36, 2, 59, 37],
+	[4, 36, 16, 4, 37, 17],
+	[4, 36, 12, 4, 37, 13],
+	
+	// 10		
+	[2, 86, 68, 2, 87, 69],
+	[4, 69, 43, 1, 70, 44],
+	[6, 43, 19, 2, 44, 20],
+	[6, 43, 15, 2, 44, 16],
+
+	// 11
+	[4, 101, 81],
+	[1, 80, 50, 4, 81, 51],
+	[4, 50, 22, 4, 51, 23],
+	[3, 36, 12, 8, 37, 13],
+
+	// 12
+	[2, 116, 92, 2, 117, 93],
+	[6, 58, 36, 2, 59, 37],
+	[4, 46, 20, 6, 47, 21],
+	[7, 42, 14, 4, 43, 15],
+
+	// 13
+	[4, 133, 107],
+	[8, 59, 37, 1, 60, 38],
+	[8, 44, 20, 4, 45, 21],
+	[12, 33, 11, 4, 34, 12],
+
+	// 14
+	[3, 145, 115, 1, 146, 116],
+	[4, 64, 40, 5, 65, 41],
+	[11, 36, 16, 5, 37, 17],
+	[11, 36, 12, 5, 37, 13],
+
+	// 15
+	[5, 109, 87, 1, 110, 88],
+	[5, 65, 41, 5, 66, 42],
+	[5, 54, 24, 7, 55, 25],
+	[11, 36, 12],
+
+	// 16
+	[5, 122, 98, 1, 123, 99],
+	[7, 73, 45, 3, 74, 46],
+	[15, 43, 19, 2, 44, 20],
+	[3, 45, 15, 13, 46, 16],
+
+	// 17
+	[1, 135, 107, 5, 136, 108],
+	[10, 74, 46, 1, 75, 47],
+	[1, 50, 22, 15, 51, 23],
+	[2, 42, 14, 17, 43, 15],
+
+	// 18
+	[5, 150, 120, 1, 151, 121],
+	[9, 69, 43, 4, 70, 44],
+	[17, 50, 22, 1, 51, 23],
+	[2, 42, 14, 19, 43, 15],
+
+	// 19
+	[3, 141, 113, 4, 142, 114],
+	[3, 70, 44, 11, 71, 45],
+	[17, 47, 21, 4, 48, 22],
+	[9, 39, 13, 16, 40, 14],
+
+	// 20
+	[3, 135, 107, 5, 136, 108],
+	[3, 67, 41, 13, 68, 42],
+	[15, 54, 24, 5, 55, 25],
+	[15, 43, 15, 10, 44, 16],
+
+	// 21
+	[4, 144, 116, 4, 145, 117],
+	[17, 68, 42],
+	[17, 50, 22, 6, 51, 23],
+	[19, 46, 16, 6, 47, 17],
+
+	// 22
+	[2, 139, 111, 7, 140, 112],
+	[17, 74, 46],
+	[7, 54, 24, 16, 55, 25],
+	[34, 37, 13],
+
+	// 23
+	[4, 151, 121, 5, 152, 122],
+	[4, 75, 47, 14, 76, 48],
+	[11, 54, 24, 14, 55, 25],
+	[16, 45, 15, 14, 46, 16],
+
+	// 24
+	[6, 147, 117, 4, 148, 118],
+	[6, 73, 45, 14, 74, 46],
+	[11, 54, 24, 16, 55, 25],
+	[30, 46, 16, 2, 47, 17],
+
+	// 25
+	[8, 132, 106, 4, 133, 107],
+	[8, 75, 47, 13, 76, 48],
+	[7, 54, 24, 22, 55, 25],
+	[22, 45, 15, 13, 46, 16],
+
+	// 26
+	[10, 142, 114, 2, 143, 115],
+	[19, 74, 46, 4, 75, 47],
+	[28, 50, 22, 6, 51, 23],
+	[33, 46, 16, 4, 47, 17],
+
+	// 27
+	[8, 152, 122, 4, 153, 123],
+	[22, 73, 45, 3, 74, 46],
+	[8, 53, 23, 26, 54, 24],
+	[12, 45, 15, 28, 46, 16],
+
+	// 28
+	[3, 147, 117, 10, 148, 118],
+	[3, 73, 45, 23, 74, 46],
+	[4, 54, 24, 31, 55, 25],
+	[11, 45, 15, 31, 46, 16],
+
+	// 29
+	[7, 146, 116, 7, 147, 117],
+	[21, 73, 45, 7, 74, 46],
+	[1, 53, 23, 37, 54, 24],
+	[19, 45, 15, 26, 46, 16],
+
+	// 30
+	[5, 145, 115, 10, 146, 116],
+	[19, 75, 47, 10, 76, 48],
+	[15, 54, 24, 25, 55, 25],
+	[23, 45, 15, 25, 46, 16],
+
+	// 31
+	[13, 145, 115, 3, 146, 116],
+	[2, 74, 46, 29, 75, 47],
+	[42, 54, 24, 1, 55, 25],
+	[23, 45, 15, 28, 46, 16],
+
+	// 32
+	[17, 145, 115],
+	[10, 74, 46, 23, 75, 47],
+	[10, 54, 24, 35, 55, 25],
+	[19, 45, 15, 35, 46, 16],
+
+	// 33
+	[17, 145, 115, 1, 146, 116],
+	[14, 74, 46, 21, 75, 47],
+	[29, 54, 24, 19, 55, 25],
+	[11, 45, 15, 46, 46, 16],
+
+	// 34
+	[13, 145, 115, 6, 146, 116],
+	[14, 74, 46, 23, 75, 47],
+	[44, 54, 24, 7, 55, 25],
+	[59, 46, 16, 1, 47, 17],
+
+	// 35
+	[12, 151, 121, 7, 152, 122],
+	[12, 75, 47, 26, 76, 48],
+	[39, 54, 24, 14, 55, 25],
+	[22, 45, 15, 41, 46, 16],
+
+	// 36
+	[6, 151, 121, 14, 152, 122],
+	[6, 75, 47, 34, 76, 48],
+	[46, 54, 24, 10, 55, 25],
+	[2, 45, 15, 64, 46, 16],
+
+	// 37
+	[17, 152, 122, 4, 153, 123],
+	[29, 74, 46, 14, 75, 47],
+	[49, 54, 24, 10, 55, 25],
+	[24, 45, 15, 46, 46, 16],
+
+	// 38
+	[4, 152, 122, 18, 153, 123],
+	[13, 74, 46, 32, 75, 47],
+	[48, 54, 24, 14, 55, 25],
+	[42, 45, 15, 32, 46, 16],
+
+	// 39
+	[20, 147, 117, 4, 148, 118],
+	[40, 75, 47, 7, 76, 48],
+	[43, 54, 24, 22, 55, 25],
+	[10, 45, 15, 67, 46, 16],
+
+	// 40
+	[19, 148, 118, 6, 149, 119],
+	[18, 75, 47, 31, 76, 48],
+	[34, 54, 24, 34, 55, 25],
+	[20, 45, 15, 61, 46, 16]
+];
+
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+	
+	var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+	
+	if (rsBlock === undefined) {
+		throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+	}
+
+	var length = rsBlock.length / 3;
+	
+	var list = [];
+	
+	for (var i = 0; i < length; i++) {
+
+		var count = rsBlock[i * 3 + 0];
+		var totalCount = rsBlock[i * 3 + 1];
+		var dataCount  = rsBlock[i * 3 + 2];
+
+		for (var j = 0; j < count; j++) {
+			list.push(new QRRSBlock(totalCount, dataCount) );	
+		}
+	}
+	
+	return list;
+};
+
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+
+	switch(errorCorrectLevel) {
+	case QRErrorCorrectLevel.L :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+	case QRErrorCorrectLevel.M :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+	case QRErrorCorrectLevel.Q :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+	case QRErrorCorrectLevel.H :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+	default :
+		return undefined;
+	}
+};
+
+module.exports = QRRSBlock;
+
+};
+F["QRUtil"]=function(module,exports,require){
+var QRMode = require('./QRMode');
+var QRPolynomial = require('./QRPolynomial');
+var QRMath = require('./QRMath');
+var QRMaskPattern = require('./QRMaskPattern');
+
+var QRUtil = {
+
+    PATTERN_POSITION_TABLE : [
+        [],
+        [6, 18],
+        [6, 22],
+        [6, 26],
+        [6, 30],
+        [6, 34],
+        [6, 22, 38],
+        [6, 24, 42],
+        [6, 26, 46],
+        [6, 28, 50],
+        [6, 30, 54],        
+        [6, 32, 58],
+        [6, 34, 62],
+        [6, 26, 46, 66],
+        [6, 26, 48, 70],
+        [6, 26, 50, 74],
+        [6, 30, 54, 78],
+        [6, 30, 56, 82],
+        [6, 30, 58, 86],
+        [6, 34, 62, 90],
+        [6, 28, 50, 72, 94],
+        [6, 26, 50, 74, 98],
+        [6, 30, 54, 78, 102],
+        [6, 28, 54, 80, 106],
+        [6, 32, 58, 84, 110],
+        [6, 30, 58, 86, 114],
+        [6, 34, 62, 90, 118],
+        [6, 26, 50, 74, 98, 122],
+        [6, 30, 54, 78, 102, 126],
+        [6, 26, 52, 78, 104, 130],
+        [6, 30, 56, 82, 108, 134],
+        [6, 34, 60, 86, 112, 138],
+        [6, 30, 58, 86, 114, 142],
+        [6, 34, 62, 90, 118, 146],
+        [6, 30, 54, 78, 102, 126, 150],
+        [6, 24, 50, 76, 102, 128, 154],
+        [6, 28, 54, 80, 106, 132, 158],
+        [6, 32, 58, 84, 110, 136, 162],
+        [6, 26, 54, 82, 110, 138, 166],
+        [6, 30, 58, 86, 114, 142, 170]
+    ],
+
+    G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+    G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+    G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+
+    getBCHTypeInfo : function(data) {
+        var d = data << 10;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+            d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );    
+        }
+        return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+    },
+
+    getBCHTypeNumber : function(data) {
+        var d = data << 12;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+            d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );    
+        }
+        return (data << 12) | d;
+    },
+
+    getBCHDigit : function(data) {
+
+        var digit = 0;
+
+        while (data !== 0) {
+            digit++;
+            data >>>= 1;
+        }
+
+        return digit;
+    },
+
+    getPatternPosition : function(typeNumber) {
+        return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+    },
+
+    getMask : function(maskPattern, i, j) {
+        
+        switch (maskPattern) {
+            
+        case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+        case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+        case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+        case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+        case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+        case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+        case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+        case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+
+        default :
+            throw new Error("bad maskPattern:" + maskPattern);
+        }
+    },
+
+    getErrorCorrectPolynomial : function(errorCorrectLength) {
+
+        var a = new QRPolynomial([1], 0);
+
+        for (var i = 0; i < errorCorrectLength; i++) {
+            a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+        }
+
+        return a;
+    },
+
+    getLengthInBits : function(mode, type) {
+
+        if (1 <= type && type < 10) {
+
+            // 1 - 9
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 10;
+            case QRMode.MODE_ALPHA_NUM  : return 9;
+            case QRMode.MODE_8BIT_BYTE  : return 8;
+            case QRMode.MODE_KANJI      : return 8;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 27) {
+
+            // 10 - 26
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 12;
+            case QRMode.MODE_ALPHA_NUM  : return 11;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 10;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 41) {
+
+            // 27 - 40
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 14;
+            case QRMode.MODE_ALPHA_NUM  : return 13;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 12;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else {
+            throw new Error("type:" + type);
+        }
+    },
+
+    getLostPoint : function(qrCode) {
+        
+        var moduleCount = qrCode.getModuleCount();
+        var lostPoint = 0;
+        var row = 0; 
+        var col = 0;
+
+        
+        // LEVEL1
+        
+        for (row = 0; row < moduleCount; row++) {
+
+            for (col = 0; col < moduleCount; col++) {
+
+                var sameCount = 0;
+                var dark = qrCode.isDark(row, col);
+
+                for (var r = -1; r <= 1; r++) {
+
+                    if (row + r < 0 || moduleCount <= row + r) {
+                        continue;
+                    }
+
+                    for (var c = -1; c <= 1; c++) {
+
+                        if (col + c < 0 || moduleCount <= col + c) {
+                            continue;
+                        }
+
+                        if (r === 0 && c === 0) {
+                            continue;
+                        }
+
+                        if (dark === qrCode.isDark(row + r, col + c) ) {
+                            sameCount++;
+                        }
+                    }
+                }
+
+                if (sameCount > 5) {
+                    lostPoint += (3 + sameCount - 5);
+                }
+            }
+        }
+
+        // LEVEL2
+
+        for (row = 0; row < moduleCount - 1; row++) {
+            for (col = 0; col < moduleCount - 1; col++) {
+                var count = 0;
+                if (qrCode.isDark(row,     col    ) ) count++;
+                if (qrCode.isDark(row + 1, col    ) ) count++;
+                if (qrCode.isDark(row,     col + 1) ) count++;
+                if (qrCode.isDark(row + 1, col + 1) ) count++;
+                if (count === 0 || count === 4) {
+                    lostPoint += 3;
+                }
+            }
+        }
+
+        // LEVEL3
+
+        for (row = 0; row < moduleCount; row++) {
+            for (col = 0; col < moduleCount - 6; col++) {
+                if (qrCode.isDark(row, col) && 
+                        !qrCode.isDark(row, col + 1) && 
+                         qrCode.isDark(row, col + 2) && 
+                         qrCode.isDark(row, col + 3) && 
+                         qrCode.isDark(row, col + 4) && 
+                        !qrCode.isDark(row, col + 5) && 
+                         qrCode.isDark(row, col + 6) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount - 6; row++) {
+                if (qrCode.isDark(row, col) &&
+                        !qrCode.isDark(row + 1, col) &&
+                         qrCode.isDark(row + 2, col) &&
+                         qrCode.isDark(row + 3, col) &&
+                         qrCode.isDark(row + 4, col) &&
+                        !qrCode.isDark(row + 5, col) &&
+                         qrCode.isDark(row + 6, col) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        // LEVEL4
+        
+        var darkCount = 0;
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount; row++) {
+                if (qrCode.isDark(row, col) ) {
+                    darkCount++;
+                }
+            }
+        }
+        
+        var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+        lostPoint += ratio * 10;
+
+        return lostPoint;       
+    }
+
+};
+
+module.exports = QRUtil;
+
+};
+F["index"]=function(module,exports,require){
+//---------------------------------------------------------------------
+// QRCode for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//   http://www.opensource.org/licenses/mit-license.php
+//
+// The word "QR Code" is registered trademark of 
+// DENSO WAVE INCORPORATED
+//   http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+// Modified to work in node for this project (and some refactoring)
+//---------------------------------------------------------------------
+
+var QR8bitByte = require('./QR8bitByte');
+var QRUtil = require('./QRUtil');
+var QRPolynomial = require('./QRPolynomial');
+var QRRSBlock = require('./QRRSBlock');
+var QRBitBuffer = require('./QRBitBuffer');
+
+function QRCode(typeNumber, errorCorrectLevel) {
+	this.typeNumber = typeNumber;
+	this.errorCorrectLevel = errorCorrectLevel;
+	this.modules = null;
+	this.moduleCount = 0;
+	this.dataCache = null;
+	this.dataList = [];
+}
+
+QRCode.prototype = {
+	
+	addData : function(data) {
+		var newData = new QR8bitByte(data);
+		this.dataList.push(newData);
+		this.dataCache = null;
+	},
+	
+	isDark : function(row, col) {
+		if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+			throw new Error(row + "," + col);
+		}
+		return this.modules[row][col];
+	},
+
+	getModuleCount : function() {
+		return this.moduleCount;
+	},
+	
+	make : function() {
+		// Calculate automatically typeNumber if provided is < 1
+		if (this.typeNumber < 1 ){
+			var typeNumber = 1;
+			for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+				var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+
+				var buffer = new QRBitBuffer();
+				var totalDataCount = 0;
+				for (var i = 0; i < rsBlocks.length; i++) {
+					totalDataCount += rsBlocks[i].dataCount;
+				}
+
+				for (var x = 0; x < this.dataList.length; x++) {
+					var data = this.dataList[x];
+					buffer.put(data.mode, 4);
+					buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+					data.write(buffer);
+				}
+				if (buffer.getLengthInBits() <= totalDataCount * 8)
+					break;
+			}
+			this.typeNumber = typeNumber;
+		}
+		this.makeImpl(false, this.getBestMaskPattern() );
+	},
+	
+	makeImpl : function(test, maskPattern) {
+		
+		this.moduleCount = this.typeNumber * 4 + 17;
+		this.modules = new Array(this.moduleCount);
+		
+		for (var row = 0; row < this.moduleCount; row++) {
+			
+			this.modules[row] = new Array(this.moduleCount);
+			
+			for (var col = 0; col < this.moduleCount; col++) {
+				this.modules[row][col] = null;//(col + row) % 3;
+			}
+		}
+	
+		this.setupPositionProbePattern(0, 0);
+		this.setupPositionProbePattern(this.moduleCount - 7, 0);
+		this.setupPositionProbePattern(0, this.moduleCount - 7);
+		this.setupPositionAdjustPattern();
+		this.setupTimingPattern();
+		this.setupTypeInfo(test, maskPattern);
+		
+		if (this.typeNumber >= 7) {
+			this.setupTypeNumber(test);
+		}
+	
+		if (this.dataCache === null) {
+			this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+		}
+	
+		this.mapData(this.dataCache, maskPattern);
+	},
+
+	setupPositionProbePattern : function(row, col)  {
+		
+		for (var r = -1; r <= 7; r++) {
+			
+			if (row + r <= -1 || this.moduleCount <= row + r) continue;
+			
+			for (var c = -1; c <= 7; c++) {
+				
+				if (col + c <= -1 || this.moduleCount <= col + c) continue;
+				
+				if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) || 
+                     (0 <= c && c <= 6 && (r === 0 || r === 6) ) || 
+                     (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+					this.modules[row + r][col + c] = true;
+				} else {
+					this.modules[row + r][col + c] = false;
+				}
+			}		
+		}		
+	},
+	
+	getBestMaskPattern : function() {
+	
+		var minLostPoint = 0;
+		var pattern = 0;
+	
+		for (var i = 0; i < 8; i++) {
+			
+			this.makeImpl(true, i);
+	
+			var lostPoint = QRUtil.getLostPoint(this);
+	
+			if (i === 0 || minLostPoint >  lostPoint) {
+				minLostPoint = lostPoint;
+				pattern = i;
+			}
+		}
+	
+		return pattern;
+	},
+	
+	createMovieClip : function(target_mc, instance_name, depth) {
+	
+		var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+		var cs = 1;
+	
+		this.make();
+
+		for (var row = 0; row < this.modules.length; row++) {
+			
+			var y = row * cs;
+			
+			for (var col = 0; col < this.modules[row].length; col++) {
+	
+				var x = col * cs;
+				var dark = this.modules[row][col];
+			
+				if (dark) {
+					qr_mc.beginFill(0, 100);
+					qr_mc.moveTo(x, y);
+					qr_mc.lineTo(x + cs, y);
+					qr_mc.lineTo(x + cs, y + cs);
+					qr_mc.lineTo(x, y + cs);
+					qr_mc.endFill();
+				}
+			}
+		}
+		
+		return qr_mc;
+	},
+
+	setupTimingPattern : function() {
+		
+		for (var r = 8; r < this.moduleCount - 8; r++) {
+			if (this.modules[r][6] !== null) {
+				continue;
+			}
+			this.modules[r][6] = (r % 2 === 0);
+		}
+	
+		for (var c = 8; c < this.moduleCount - 8; c++) {
+			if (this.modules[6][c] !== null) {
+				continue;
+			}
+			this.modules[6][c] = (c % 2 === 0);
+		}
+	},
+	
+	setupPositionAdjustPattern : function() {
+	
+		var pos = QRUtil.getPatternPosition(this.typeNumber);
+		
+		for (var i = 0; i < pos.length; i++) {
+		
+			for (var j = 0; j < pos.length; j++) {
+			
+				var row = pos[i];
+				var col = pos[j];
+				
+				if (this.modules[row][col] !== null) {
+					continue;
+				}
+				
+				for (var r = -2; r <= 2; r++) {
+				
+					for (var c = -2; c <= 2; c++) {
+					
+						if (Math.abs(r) === 2 || 
+                            Math.abs(c) === 2 ||
+                            (r === 0 && c === 0) ) {
+							this.modules[row + r][col + c] = true;
+						} else {
+							this.modules[row + r][col + c] = false;
+						}
+					}
+				}
+			}
+		}
+	},
+	
+	setupTypeNumber : function(test) {
+	
+		var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+        var mod;
+	
+		for (var i = 0; i < 18; i++) {
+			mod = (!test && ( (bits >> i) & 1) === 1);
+			this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+		}
+	
+		for (var x = 0; x < 18; x++) {
+			mod = (!test && ( (bits >> x) & 1) === 1);
+			this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+		}
+	},
+	
+	setupTypeInfo : function(test, maskPattern) {
+	
+		var data = (this.errorCorrectLevel << 3) | maskPattern;
+		var bits = QRUtil.getBCHTypeInfo(data);
+        var mod;
+	
+		// vertical		
+		for (var v = 0; v < 15; v++) {
+	
+			mod = (!test && ( (bits >> v) & 1) === 1);
+	
+			if (v < 6) {
+				this.modules[v][8] = mod;
+			} else if (v < 8) {
+				this.modules[v + 1][8] = mod;
+			} else {
+				this.modules[this.moduleCount - 15 + v][8] = mod;
+			}
+		}
+	
+		// horizontal
+		for (var h = 0; h < 15; h++) {
+	
+			mod = (!test && ( (bits >> h) & 1) === 1);
+			
+			if (h < 8) {
+				this.modules[8][this.moduleCount - h - 1] = mod;
+			} else if (h < 9) {
+				this.modules[8][15 - h - 1 + 1] = mod;
+			} else {
+				this.modules[8][15 - h - 1] = mod;
+			}
+		}
+	
+		// fixed module
+		this.modules[this.moduleCount - 8][8] = (!test);
+	
+	},
+	
+	mapData : function(data, maskPattern) {
+		
+		var inc = -1;
+		var row = this.moduleCount - 1;
+		var bitIndex = 7;
+		var byteIndex = 0;
+		
+		for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+	
+			if (col === 6) col--;
+	
+			while (true) {
+	
+				for (var c = 0; c < 2; c++) {
+					
+					if (this.modules[row][col - c] === null) {
+						
+						var dark = false;
+	
+						if (byteIndex < data.length) {
+							dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+						}
+	
+						var mask = QRUtil.getMask(maskPattern, row, col - c);
+	
+						if (mask) {
+							dark = !dark;
+						}
+						
+						this.modules[row][col - c] = dark;
+						bitIndex--;
+	
+						if (bitIndex === -1) {
+							byteIndex++;
+							bitIndex = 7;
+						}
+					}
+				}
+								
+				row += inc;
+	
+				if (row < 0 || this.moduleCount <= row) {
+					row -= inc;
+					inc = -inc;
+					break;
+				}
+			}
+		}
+		
+	}
+
+};
+
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+	
+	var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+	
+	var buffer = new QRBitBuffer();
+	
+	for (var i = 0; i < dataList.length; i++) {
+		var data = dataList[i];
+		buffer.put(data.mode, 4);
+		buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+		data.write(buffer);
+	}
+
+	// calc num max data.
+	var totalDataCount = 0;
+	for (var x = 0; x < rsBlocks.length; x++) {
+		totalDataCount += rsBlocks[x].dataCount;
+	}
+
+	if (buffer.getLengthInBits() > totalDataCount * 8) {
+		throw new Error("code length overflow. (" + 
+            buffer.getLengthInBits() + 
+            ">" +  
+            totalDataCount * 8 + 
+            ")");
+	}
+
+	// end code
+	if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+		buffer.put(0, 4);
+	}
+
+	// padding
+	while (buffer.getLengthInBits() % 8 !== 0) {
+		buffer.putBit(false);
+	}
+
+	// padding
+	while (true) {
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD0, 8);
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD1, 8);
+	}
+
+	return QRCode.createBytes(buffer, rsBlocks);
+};
+
+QRCode.createBytes = function(buffer, rsBlocks) {
+
+	var offset = 0;
+	
+	var maxDcCount = 0;
+	var maxEcCount = 0;
+	
+	var dcdata = new Array(rsBlocks.length);
+	var ecdata = new Array(rsBlocks.length);
+	
+	for (var r = 0; r < rsBlocks.length; r++) {
+
+		var dcCount = rsBlocks[r].dataCount;
+		var ecCount = rsBlocks[r].totalCount - dcCount;
+
+		maxDcCount = Math.max(maxDcCount, dcCount);
+		maxEcCount = Math.max(maxEcCount, ecCount);
+		
+		dcdata[r] = new Array(dcCount);
+		
+		for (var i = 0; i < dcdata[r].length; i++) {
+			dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+		}
+		offset += dcCount;
+		
+		var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+		var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+		var modPoly = rawPoly.mod(rsPoly);
+		ecdata[r] = new Array(rsPoly.getLength() - 1);
+		for (var x = 0; x < ecdata[r].length; x++) {
+            var modIndex = x + modPoly.getLength() - ecdata[r].length;
+			ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+		}
+
+	}
+	
+	var totalCodeCount = 0;
+	for (var y = 0; y < rsBlocks.length; y++) {
+		totalCodeCount += rsBlocks[y].totalCount;
+	}
+
+	var data = new Array(totalCodeCount);
+	var index = 0;
+
+	for (var z = 0; z < maxDcCount; z++) {
+		for (var s = 0; s < rsBlocks.length; s++) {
+			if (z < dcdata[s].length) {
+				data[index++] = dcdata[s][z];
+			}
+		}
+	}
+
+	for (var xx = 0; xx < maxEcCount; xx++) {
+		for (var t = 0; t < rsBlocks.length; t++) {
+			if (xx < ecdata[t].length) {
+				data[index++] = ecdata[t][xx];
+			}
+		}
+	}
+
+	return data;
+
+};
+
+module.exports = QRCode;
+
+};
+function req(n){n=n.replace("./","").replace(".js","");if(M[n])return M[n].exports;var m={exports:{}};M[n]=m;F[n](m,m.exports,req);return m.exports;}
+return {QRCode:req("index"),Level:req("QRErrorCorrectLevel")};})();
+</script>
+
+<script>
+/* ==================== Barcode & QR ==================== */
+(function(){
+const $=id=>document.getElementById(id);
+const P=$('qrPanel');
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+/* ---------- EAN-13 ---------- */
+const L=['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'];
+const G=['0100111','0110011','0011011','0100001','0011101','0111001','0000101','0010001','0001001','0010111'];
+const R=L.map(s=>[...s].map(b=>b==='1'?'0':'1').join(''));
+const PAR=['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'];
+const checkDigit=d12=>{let s=0;for(let i=0;i<12;i++)s+=(+d12[i])*(i%2?3:1);return (10-s%10)%10;};
+function eanBits(d){const p=PAR[+d[0]];let b='101';for(let i=1;i<=6;i++)b+=(p[i-1]==='L'?L:G)[+d[i]];b+='01010';for(let i=7;i<=12;i++)b+=R[+d[i]];return b+'101';}
+const COL={land:'#932f1c',herst:'#1a4a99',pz:'#156443'};
+function drawEAN(host,d,w){
+  const bits=eanBits(d), m=3, qz=11, H=96, guard=[0,1,2,45,46,47,48,49,92,93,94];
+  let s='<svg class="qrsvg" viewBox="0 0 '+((qz+95+7)*m)+' '+(H+30)+'" width="'+(w||339)+'" role="img" aria-label="EAN-13-Barcode '+d+'"><rect width="100%" height="100%" fill="#fff"/>';
+  for(let i=0;i<95;i++) if(bits[i]==='1') s+='<rect x="'+((qz+i)*m)+'" y="6" width="'+m+'" height="'+(guard.includes(i)?H+10:H)+'" fill="#111"/>';
+  const col=i=>i<3?COL.land:i<12?COL.herst:COL.pz;
+  const tx=(i,x)=>'<text x="'+x+'" y="'+(H+26)+'" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-weight="600" font-size="17" fill="'+col(i)+'">'+d[i]+'</text>';
+  s+=tx(0,(qz-5)*m);
+  for(let i=0;i<6;i++) s+=tx(i+1,(qz+3+7*i+3.5)*m);
+  for(let i=0;i<6;i++) s+=tx(i+7,(qz+50+7*i+3.5)*m);
+  host.innerHTML=s+'</svg>';
+}
+const partsHTML=d=>'<div class="part"><b><i style="background:'+COL.land+'"></i>'+d.slice(0,3)+'</b><span>Länderpräfix'+(+d.slice(0,3)>=400&&+d.slice(0,3)<=440?' (Deutschland)':'')+'</span></div><div class="part"><b><i style="background:'+COL.herst+'"></i>'+d.slice(3,12)+'</b><span>Hersteller- und Artikelnummer</span></div><div class="part"><b><i style="background:'+COL.pz+'"></i>'+d[12]+'</b><span>Prüfziffer</span></div>';
+drawEAN($('qInfoEan'),'4006381333931',320); $('qInfoEanParts').innerHTML=partsHTML('4006381333931');
+
+/* ---------- QR ---------- */
+const ALIGN={2:[6,18],3:[6,22],4:[6,26],5:[6,30],6:[6,34],7:[6,22,38],8:[6,24,42],9:[6,26,46],10:[6,28,50]};
+const REG={
+  pos:{name:'Positionsmarkierungen',dark:'#156443',light:'#cdebd9',txt:'Drei große Quadrate in den Ecken. Daran erkennt der Scanner, wie der Code liegt: Unten rechts ist nie eine.'},
+  time:{name:'Synchronisationslinien',dark:'#1a4a99',light:'#d6e3f8',txt:'Zwei gepunktete Linien zwischen den Positionsmarkierungen. Sie zeigen dem Scanner, wie groß das Datenfeld ist.'},
+  align:{name:'Ausrichtungsmarkierung',dark:'#a15c00',light:'#fbe3b8',txt:'Kleines Quadrat unten rechts. Es hilft vor allem bei großen Codes als zusätzliche Orientierung.'},
+  fmt:{name:'Format und Version',dark:'#5a3696',light:'#e6defa',txt:'Schmale Streifen neben den Positionsmarkierungen. Hier steht, wie die Daten gespeichert sind.'},
+  data:{name:'Datenfeld',dark:'#1d2430',light:'#f3f5f8',txt:'Der ganze Rest. Hier stecken die eigentlichen Daten als Bits, also schwarze und weiße Zellen.'},
+  rand:{name:'Randbereich',dark:'#c2410c',light:'#fde1d3',txt:'Der leere weiße Rand rund um den Code. Er trennt den Code von der Umgebung, damit der Scanner ihn findet.'}
+};
+function makeQR(text,level){
+  const q=new window.QRLib.QRCode(-1,window.QRLib.Level[level||'M']);
+  q.addData(unescape(encodeURIComponent(text))); q.make();
+  const n=q.getModuleCount(); return {n,v:(n-17)/4,dark:(r,c)=>q.isDark(r,c)};
+}
+function classify(r,c,n,v){
+  if(r<0||c<0||r>=n||c>=n) return 'rand';
+  if((r<8&&c<8)||(r<8&&c>=n-8)||(r>=n-8&&c<8)) return 'pos';
+  if(r===6||c===6) return 'time';
+  const al=ALIGN[v]||[];
+  for(const a of al)for(const b of al){ if((a===6&&b===6)||(a===6&&b===al[al.length-1])||(b===6&&a===al[al.length-1])) continue; if(Math.abs(r-a)<=2&&Math.abs(c-b)<=2) return 'align'; }
+  if((r===8&&(c<=8||c>=n-8))||(c===8&&(r<=8||r>=n-8))) return 'fmt';
+  return 'data';
+}
+function drawQR(host,Q,opt){
+  opt=opt||{}; const n=Q.n, z=4, W=n+2*z, mark=opt.mark||new Set();
+  let s='<svg class="qrsvg" viewBox="0 0 '+W+' '+W+'" width="'+(opt.size||300)+'" role="img" aria-label="QR-Code mit '+n+' mal '+n+' Zellen" shape-rendering="crispEdges">';
+  s+='<rect width="'+W+'" height="'+W+'" fill="'+(mark.has('rand')?REG.rand.light:'#fff')+'"/><rect x="'+z+'" y="'+z+'" width="'+n+'" height="'+n+'" fill="#fff"/>';
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++){
+    const k=classify(r,c,n,Q.v), on=mark.has(k), d=Q.dark(r,c);
+    if(on&&k!=='data'&&!d) s+='<rect x="'+(c+z)+'" y="'+(r+z)+'" width="1.02" height="1.02" fill="'+REG[k].light+'"/>';
+    if(on&&k==='data'&&!d) s+='<rect x="'+(c+z)+'" y="'+(r+z)+'" width="1.02" height="1.02" fill="#e8ebf0"/>';
+    if(d) s+='<rect x="'+(c+z)+'" y="'+(r+z)+'" width="1.02" height="1.02" fill="'+(on?REG[k].dark:'#111')+'"/>';
+  }
+  if(opt.sticker){const st=opt.sticker; s+='<rect x="'+(st.c+z)+'" y="'+(st.r+z)+'" width="'+st.w+'" height="'+st.h+'" rx="0.8" fill="#f5b700" stroke="#a15c00" stroke-width="0.3" shape-rendering="auto"/>';}
+  (opt.pins||[]).forEach(p=>{const x=p.c+z+0.5,y=p.r+z+0.5;s+='<g shape-rendering="auto"><circle cx="'+x+'" cy="'+y+'" r="1.9" fill="'+(opt.pinColor||'#1a4a99')+'" stroke="#fff" stroke-width="0.45"/><text x="'+x+'" y="'+(y+0.85)+'" text-anchor="middle" font-size="2.4" font-family="Nunito, sans-serif" font-weight="800" fill="#fff">'+p.num+'</text></g>';});
+  host.innerHTML=s+'</svg>';
+}
+if(!window.QRLib){ $('qInfoQr').innerHTML='<p class="muted">Der QR-Code konnte nicht erzeugt werden.</p>'; }
+const INFOQR=window.QRLib?makeQR('WP7 Daten-Werkstatt: QR','M'):null;
+let infoMark=new Set();
+function drawInfo(){ if(INFOQR) drawQR($('qInfoQr'),INFOQR,{mark:infoMark,size:300}); $('qLegend').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(infoMark.has(b.dataset.k)))); }
+$('qLegend').innerHTML=Object.keys(REG).map(k=>'<button data-k="'+k+'" aria-pressed="false"><i style="background:'+REG[k].dark+'"></i>'+REG[k].name+'</button>').join('')+'<button data-k="all" aria-pressed="false">Alle</button>';
+$('qLegend').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
+  if(k==='all'){infoMark=infoMark.size===6?new Set():new Set(Object.keys(REG));} else {infoMark=infoMark.has(k)&&infoMark.size===1?new Set():new Set([k]);}
+  drawInfo();});
+$('qParts').innerHTML=Object.keys(REG).map(k=>'<div class="part"><b><i style="background:'+REG[k].dark+'"></i>'+REG[k].name+'</b><span>'+REG[k].txt+'</span></div>').join('');
+drawInfo();
+
+/* ---------- Code-Labor ---------- */
+function labEan(){
+  const v=$('qEanIn').value.replace(/\D/g,'').slice(0,12); $('qEanIn').value=v;
+  if(v.length<12){$('qEanMsg').innerHTML='Noch '+(12-v.length)+' Ziffer'+(12-v.length===1?'':'n')+'.';$('qEanMsg').className='msg';$('qEanOut').innerHTML='';return;}
+  let s=0;const parts=[];for(let i=0;i<12;i++){const p=(+v[i])*(i%2?3:1);s+=p;parts.push(p);}
+  const pz=(10-s%10)%10;
+  $('qEanMsg').innerHTML='Summe '+parts.join(' + ')+' = <b>'+s+'</b> → Prüfziffer <b>'+pz+'</b>';$('qEanMsg').className='msg ok';
+  drawEAN($('qEanOut'),v+pz,340);
+}
+$('qEanIn').addEventListener('input',labEan); labEan();
+function labQr(){
+  if(!window.QRLib){$('qQrOut').innerHTML='<p class="muted">Der QR-Code konnte nicht erzeugt werden.</p>';return;}
+  const t=$('qQrIn').value;
+  if(!t){$('qQrOut').innerHTML='';$('qQrStat').textContent='Schreibe etwas in das Feld.';return;}
+  const Q=makeQR(t,'Q'), bytes=unescape(encodeURIComponent(t)).length;
+  let st=null;
+  if($('qQrSticker').checked){const w=Math.max(3,Math.round(Q.n*0.22)),h=Math.max(3,Math.round(Q.n*0.16));st={r:Math.round(Q.n*0.55),c:Math.round((Q.n-w)/2),w,h};}
+  drawQR($('qQrOut'),Q,{mark:$('qQrMark').checked?new Set(Object.keys(REG)):new Set(),sticker:st,size:300});
+  $('qQrStat').textContent=t.length+' Zeichen ('+bytes+' Byte) → '+Q.n+' × '+Q.n+' Zellen (Version '+Q.v+')';
+}
+['input','change'].forEach(ev=>{$('qQrIn').addEventListener(ev,labQr);$('qQrMark').addEventListener(ev,labQr);$('qQrSticker').addEventListener(ev,labQr);});
+labQr();
+
+/* ---------- Unterregister ---------- */
+const T={1:'QR-Code-Aufbau',2:'Prüfziffer',3:'Barcode oder QR?'};
+let lv='info', task=null, solved=false, hint=0, mode='A';
+const done={1:0,2:0,3:0};
+function say(h,tone){const m=$('qMsg');m.innerHTML=h;m.className='msg'+(tone?' '+tone:'');}
+function show(l){
+  lv=l;
+  P.querySelectorAll('.subtab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.lv===l)));
+  $('qInfo').hidden=l!=='info'; $('qLab').hidden=l!=='disc';
+  const w=$('qWork'); w.hidden=!['1','2','3'].includes(l);
+  if(!w.hidden){
+    w.dataset.lv=l; w.setAttribute('aria-labelledby','qsub-'+l);
+    const st=getComputedStyle(w);
+    w.style.setProperty('--lv',st.getPropertyValue('--tfg').trim());
+    w.style.setProperty('--lvsoft',st.getPropertyValue('--tbg').trim());
+    $('qKicker').textContent='Übung '+l; $('qTitle').textContent=T[l];
+    $('qMode').hidden=l!=='2';
+    newTask(); updateCount();
+  }
+}
+P.querySelectorAll('.subtab').forEach(t=>t.addEventListener('click',()=>show(t.dataset.lv)));
+P.querySelectorAll('.station').forEach(s=>s.addEventListener('click',()=>{show(s.dataset.go);P.scrollIntoView({behavior:'smooth',block:'start'});}));
+function setMode(m){mode=m;$('qModeA').setAttribute('aria-pressed',String(m==='A'));$('qModeB').setAttribute('aria-pressed',String(m==='B'));newTask();}
+$('qModeA').addEventListener('click',()=>setMode('A')); $('qModeB').addEventListener('click',()=>setMode('B'));
+
+/* ---------- Aufgaben ---------- */
+const TEXTS=['Treffpunkt: Schulhof','Informatik ist toll!','www.beispiel-schule.de','Hausaufgabe: S. 42 Nr. 3','Pausenbrot nicht vergessen','Geheimcode 2026 WP7','Klassenfahrt im Mai'];
+const TERMS=['pos','time','align','rand','data'];
+const STATEMENTS=[
+  ['Ein Barcode ist eindimensional: Die Information steckt nur in den Strichen und Lücken nebeneinander.',true,'Richtig. Liest man einen Barcode von oben nach unten, ändert sich nichts.'],
+  ['Ein QR-Code speichert Informationen in zwei Richtungen: waagerecht und senkrecht.',true,'Richtig. Deshalb heißt er zweidimensional.'],
+  ['Ein EAN-Barcode kann eine ganze Internetadresse speichern.',false,'Falsch. Ein EAN-Code stellt nur eine Artikelnummer aus meist 13 Ziffern dar.'],
+  ['In einem QR-Code können bis zu 4296 Zeichen gespeichert werden.',true,'Richtig. Dafür braucht er aber bis zu 177 × 177 Zellen.'],
+  ['Jede Zelle eines QR-Codes speichert genau 1 Bit.',true,'Richtig. Schwarz steht für 1, weiß für 0. Erst 8 Zellen ergeben 1 Byte.'],
+  ['Der Preis eines Artikels ist im Barcode gespeichert.',false,'Falsch. Im Barcode steht nur die Artikelnummer. Den Preis schlägt der Computer der Kasse nach.'],
+  ['Mit der Prüfziffer erkennt die Kasse, ob die Nummer falsch eingelesen wurde.',true,'Richtig. Passt die Prüfziffer nicht zu den anderen Ziffern, muss neu gescannt werden.'],
+  ['Die Positionsmarkierungen sitzen in allen vier Ecken des QR-Codes.',false,'Falsch. Es sind nur drei. Unten rechts fehlt eine, so erkennt der Scanner die Ausrichtung.'],
+  ['Die Synchronisationslinien zeigen dem Scanner die Größe des Datenfeldes.',true,'Richtig. Sie liegen als gepunktete Linien zwischen den Positionsmarkierungen.'],
+  ['Je mehr Daten ein QR-Code enthält, desto mehr Zellen hat er.',true,'Richtig. Probiere es im Code-Labor aus.'],
+  ['Ein QR-Code funktioniert nicht mehr, sobald eine einzige Zelle verdeckt ist.',false,'Falsch. Dank der Fehlerkorrektur kann ein Teil des Codes fehlen.'],
+  ['Die Prüfziffer ist die erste Ziffer der EAN-Nummer.',false,'Falsch. Die Prüfziffer ist die letzte, also die 13. Ziffer.'],
+  ['Deutsche Artikelnummern beginnen oft mit 400 bis 440.',true,'Richtig. Die ersten Ziffern stehen für das Land.']
+];
+function newTask(){
+  solved=false; hint=0; $('qWayBox').hidden=true; $('qCheck').hidden=false; $('qHint').hidden=false;
+  $('qTaskBox').hidden=false;
+  if(lv==='1') newAssign(); else if(lv==='2') newCheck(); else newTF();
+}
+
+/* Übung 1: Zuordnen */
+function newAssign(){
+  if(!window.QRLib){$('qBody').innerHTML='<p class="muted">Der QR-Code konnte nicht erzeugt werden.</p>';return;}
+  let Q; do Q=makeQR(TEXTS[rnd(0,TEXTS.length-1)],'M'); while(Q.v<2);
+  const n=Q.n, mid=Math.floor(n/2);
+  const posOpts=[[3,3],[3,n-4],[n-4,3]], timeOpts=[[6,mid],[mid,6]], randOpts=[[mid,-2],[-2,mid],[n+1,mid],[mid,n+1]];
+  const al=ALIGN[Q.v]; const apos=[al[al.length-1],al[al.length-1]];
+  let dpos; do dpos=[rnd(9,n-2),rnd(9,n-2)]; while(classify(dpos[0],dpos[1],n,Q.v)!=='data'||(Math.abs(dpos[0]-apos[0])<5&&Math.abs(dpos[1]-apos[1])<5));
+  const where={pos:posOpts[rnd(0,2)],time:timeOpts[rnd(0,1)],align:apos,rand:randOpts[rnd(0,3)],data:dpos};
+  const order=shuffle(TERMS);
+  task={Q,order,pins:order.map((k,i)=>({r:where[k][0],c:where[k][1],num:i+1}))};
+  $('qTaskLbl').textContent='Ordne jeder Nummer den richtigen Begriff zu';$('qTaskQ').textContent='Wo ist was?';
+  const opts='<option value="">– bitte wählen –</option>'+shuffle(TERMS).map(k=>'<option value="'+k+'">'+REG[k].name.replace('Positionsmarkierungen','Positionsmarkierung').replace('Synchronisationslinien','Synchronisationslinie')+'</option>').join('');
+  $('qBody').innerHTML='<div class="two"><div class="karo"><div id="qAssignQr"></div></div><div class="assign">'+order.map((k,i)=>'<label><span class="pin">'+(i+1)+'</span><select data-i="'+i+'" aria-label="Begriff für Nummer '+(i+1)+'">'+opts+'</select></label>').join('')+'</div></div>';
+  drawQR($('qAssignQr'),Q,{pins:task.pins,size:300,pinColor:getComputedStyle($('qWork')).getPropertyValue('--lv').trim()||'#1a4a99'});
+  $('qBody').querySelectorAll('select').forEach(s=>s.addEventListener('change',()=>s.classList.remove('ok','bad')));
+  say('Schau dir die Nummern im QR-Code an. Wähle für jede Nummer den passenden Begriff.','');
+}
+function checkAssign(){
+  const sels=[...$('qBody').querySelectorAll('select')];
+  if(sels.every(s=>!s.value)){say('Wähle zuerst Begriffe aus.','');return;}
+  let wrong=0,empty=0;
+  sels.forEach((s,i)=>{if(!s.value){empty++;return;}const ok=s.value===task.order[i];s.classList.toggle('ok',ok);s.classList.toggle('bad',!ok);if(!ok)wrong++;});
+  if(!wrong&&!empty){
+    solved=true;done[lv]++;updateCount();
+    $('qWayTitle').textContent='Wozu die Teile da sind';
+    $('qWay').innerHTML=task.order.map((k,i)=>'<span><b>'+(i+1)+' '+REG[k].name+':</b> '+REG[k].txt+'</span>').join('');
+    $('qWay').style.fontFamily='var(--f-body)';$('qWay').style.fontSize='.92rem';$('qWay').style.gap='8px';
+    $('qWayBox').hidden=false; say('Alles richtig zugeordnet!','ok'); return;
+  }
+  say((wrong?(wrong===1?'Eine Zuordnung stimmt noch nicht.':wrong+' Zuordnungen stimmen noch nicht.'):'Bisher alles richtig!')+(empty?' '+(empty===1?'Eine Nummer fehlt':empty+' Nummern fehlen')+' noch.':''),wrong?'bad':'warn');
+}
+
+/* Übung 2: Prüfziffer */
+const PREF=['400','401','402','403','405','406','407','409','410','412','419','426','428','440'];
+function newCheck(){
+  const d12=PREF[rnd(0,PREF.length-1)]+Array.from({length:9},()=>rnd(0,9)).join('');
+  const pz=checkDigit(d12);
+  task={d12,pz,shown:d12,shownPz:pz,valid:true};
+  if(mode==='B'&&Math.random()<.55){
+    const i=rnd(3,11); let nd; do nd=rnd(0,9); while(String(nd)===d12[i]);
+    task.shown=d12.slice(0,i)+nd+d12.slice(i+1); task.valid=checkDigit(task.shown)===pz; task.bad=i;
+  }
+  const s=task.shown;
+  $('qTaskLbl').textContent=mode==='A'?'Berechne die Prüfziffer dieser Artikelnummer':'Die Kasse hat diese Nummer eingelesen. Stimmt sie?';
+  $('qTaskQ').innerHTML='<span class="mono">'+s[0]+' '+s.slice(1,7)+' '+s.slice(7)+' '+(mode==='A'?'<span style="opacity:.55">?</span>':task.shownPz)+'</span>';
+  let h='<div class="karo"><table class="btab pz"><thead><tr><th scope="row">Ziffer</th>'+[...s].map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>';
+  h+='<tr><th scope="row">mal</th>'+[...s].map((c,i)=>'<td style="color:var(--muted);font-weight:800">×'+(i%2?3:1)+'</td>').join('')+'</tr>';
+  h+='<tr><th scope="row">Ergebnis</th>'+[...s].map((c,i)=>'<td><input data-i="'+i+'" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Ergebnis Stelle '+(i+1)+'"></td>').join('')+'</tr></tbody></table></div>';
+  h+='<div class="inrow"><label class="numfield"><span>Summe =</span><input id="qSum" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Summe"></label><label class="numfield"><span>Prüfziffer =</span><input id="qPz" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Prüfziffer"></label></div>';
+  if(mode==='B') h+='<div class="btnrow" id="qVerdict"><button class="btn" data-v="1">Die Nummer stimmt</button><button class="btn" data-v="0">Lesefehler: neu scannen!</button></div>';
+  $('qBody').innerHTML=h;
+  if(mode==='B'){ task.verdict=null; $('qVerdict').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{task.verdict=b.dataset.v;$('qVerdict').querySelectorAll('button').forEach(o=>o.classList.toggle('dark',o===b));})); $('qCheck').hidden=false; }
+  say(mode==='A'?'Multipliziere jede Ziffer mit 1 oder 3, addiere alles und ergänze bis zum nächsten Zehner.':'Berechne die Prüfziffer aus den ersten 12 Ziffern und vergleiche sie mit der letzten Ziffer. Wähle dann deine Antwort.','');
+}
+function checkCheck(){
+  const s=task.shown, ins=[...$('qBody').querySelectorAll('td input')];
+  let wrongP=0;
+  ins.forEach((inp,i)=>{const v=inp.value.trim();if(!v)return;const ok=+v===(+s[i])*(i%2?3:1);inp.parentElement.className=ok?'ok':'bad';if(!ok)wrongP++;});
+  const sum=[...s].reduce((a,c,i)=>a+(+c)*(i%2?3:1),0), pz=(10-sum%10)%10;
+  const sv=$('qSum').value.trim(), pv=$('qPz').value.trim();
+  if(sv) $('qSum').parentElement.style.borderColor=+sv===sum?'var(--ok-fg)':'var(--bad-fg)';
+  if(pv) $('qPz').parentElement.style.borderColor=+pv===pz?'var(--ok-fg)':'var(--bad-fg)';
+  const notes=[];
+  if(wrongP) notes.push((wrongP===1?'Ein Ergebnis':wrongP+' Ergebnisse')+' in der Tabelle '+(wrongP===1?'stimmt':'stimmen')+' noch nicht. Die 1., 3., 5. … Ziffer nimmst du mal 1, die 2., 4., 6. … mal 3.');
+  if(sv&&+sv!==sum) notes.push('Die Summe stimmt noch nicht.');
+  if(pv&&+pv!==pz){ if(sv&&+sv===sum&&+pv===sum%10) notes.push('Achtung: Die Prüfziffer ist nicht die letzte Stelle der Summe, sondern das, was bis zum nächsten Zehner <b>fehlt</b>.'); else notes.push('Die Prüfziffer stimmt noch nicht.'); }
+  if(mode==='A'){
+    if(!pv){say(notes.length?notes.join(' '):'Trage am Ende die Prüfziffer ein.',notes.length?'bad':'');return;}
+    if(+pv===pz){win2(sum,pz);return;}
+    say(notes.join(' '),'bad'); return;
+  }
+  if(task.verdict===null){say((notes.length?notes.join(' ')+' ':'')+'Wähle am Ende aus: Stimmt die Nummer oder ist es ein Lesefehler?',notes.length?'bad':'');return;}
+  const right=(task.verdict==='1')===task.valid;
+  if(right){win2(sum,pz);return;}
+  say('Das stimmt nicht. Vergleiche deine berechnete Prüfziffer noch einmal mit der letzten Ziffer der Nummer ('+task.shownPz+').'+(notes.length?' '+notes.join(' '):''),'bad');
+}
+function win2(sum,pz){
+  solved=true;done[lv]++;updateCount();
+  const s=task.shown;
+  let w='<span>'+[...s].map((c,i)=>(+c)*(i%2?3:1)).join(' + ')+'</span><span>= <b>'+sum+'</b></span><span>bis '+(Math.ceil(sum/10)*10)+' fehlen <b>'+pz+'</b></span>';
+  if(mode==='B') w+='<span>'+(task.valid?'Prüfziffer '+task.shownPz+' passt: Die Nummer stimmt.':'Erwartet '+pz+', gelesen '+task.shownPz+': <b>Lesefehler!</b> Richtig wäre an Stelle '+(task.bad+1)+' eine '+task.d12[task.bad]+'.')+'</span>';
+  $('qWayTitle').textContent='Rechenweg'; $('qWay').style.cssText=''; $('qWay').innerHTML=w; $('qWayBox').hidden=false;
+  say(mode==='A'?'Richtig! Die Prüfziffer ist <b>'+pz+'</b>. Die vollständige Nummer lautet <b>'+s+pz+'</b>.':(task.valid?'Richtig erkannt: Die Nummer stimmt.':'Richtig erkannt: Das war ein Lesefehler! Die Kasse würde jetzt piepen.'),'ok');
+}
+
+$('qBody').addEventListener('input',e=>{if(e.target.tagName!=='INPUT')return;const td=e.target.closest('td');if(td)td.className='';const nf=e.target.closest('.numfield');if(nf)nf.style.borderColor='';});
+
+/* Übung 3: Richtig oder falsch */
+function newTF(){
+  task={items:shuffle(STATEMENTS).slice(0,8),ans:Array(8).fill(null)};
+  $('qTaskLbl').textContent='Entscheide bei jeder Aussage';$('qTaskQ').textContent='Richtig oder falsch?';
+  $('qBody').innerHTML='<div class="tf">'+task.items.map((it,i)=>'<div class="tfrow" data-i="'+i+'"><p>'+esc(it[0])+'</p><div class="seg" role="group" aria-label="Antwort"><button data-v="1" aria-pressed="false">Richtig</button><button data-v="0" aria-pressed="false">Falsch</button></div></div>').join('')+'</div>';
+  $('qBody').querySelectorAll('.tfrow').forEach(row=>row.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+    if(solved)return; const i=+row.dataset.i; task.ans[i]=b.dataset.v==='1';
+    row.querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',String(o===b))); row.classList.remove('ok','bad'); const w=row.querySelector('.why'); if(w)w.remove();
+  })));
+  say('Tippe bei jeder Aussage auf „Richtig“ oder „Falsch“. Dann auf „Prüfen“.','');
+}
+function checkTF(){
+  const open=task.ans.filter(a=>a===null).length;
+  if(open===8){say('Beantworte zuerst die Aussagen.','');return;}
+  let wrong=0;
+  $('qBody').querySelectorAll('.tfrow').forEach(row=>{
+    const i=+row.dataset.i, a=task.ans[i]; if(a===null)return;
+    const ok=a===task.items[i][1]; row.classList.toggle('ok',ok); row.classList.toggle('bad',!ok);
+    let w=row.querySelector('.why'); if(!ok){wrong++; if(!w){w=document.createElement('p');w.className='why';row.appendChild(w);} w.textContent=hint>=2?task.items[i][2]:'Lies im Info-Teil noch einmal nach.';} else if(w) w.remove();
+  });
+  if(!wrong&&!open){
+    solved=true;done[lv]++;updateCount();
+    $('qWayTitle').textContent='Musterantwort: Warum speichert ein QR-Code mehr?';
+    $('qWay').style.cssText='font-family:var(--f-body);font-size:.95rem';
+    $('qWay').innerHTML='<span>Ein EAN-Barcode ist eindimensional. Die Information steckt nur in der Breite der Striche nebeneinander, und er speichert meist nur 13 Ziffern.</span><span>Ein QR-Code ist zweidimensional. Er nutzt Zeilen <b>und</b> Spalten, jede Zelle ist ein Bit. Bei bis zu 177 × 177 Zellen passen bis zu 4296 Zeichen hinein.</span>';
+    $('qWayBox').hidden=false; say('Alle Aussagen richtig beurteilt!','ok'); return;
+  }
+  say((wrong?(wrong===1?'Eine Antwort ist noch falsch.':wrong+' Antworten sind noch falsch.'):'Bisher alles richtig!')+(open?' '+(open===1?'Eine Aussage ist':open+' Aussagen sind')+' noch offen.':''),wrong?'bad':'warn');
+}
+
+/* ---------- Gemeinsam ---------- */
+function check(){
+  if(solved){say('Diese Aufgabe ist schon gelöst. Weiter mit „Nächste Aufgabe“.','ok');return;}
+  if(lv==='1')checkAssign(); else if(lv==='2')checkCheck(); else checkTF();
+}
+function doHint(){
+  if(solved){say('Fertig! Weiter mit „Nächste Aufgabe“.','ok');return;}
+  hint++;
+  if(lv==='1'){
+    if(hint===1){say('Positionsmarkierungen sind große Quadrate in drei Ecken. Die Ausrichtungsmarkierung ist ein kleines Quadrat unten rechts. Die Synchronisationslinien sind gepunktete Linien. Der Randbereich ist der leere Rand außen herum.','warn');return;}
+    const sels=[...$('qBody').querySelectorAll('select')]; const i=sels.findIndex((s,j)=>s.value!==task.order[j]);
+    if(i<0){say('Alle Auswahlfelder stimmen. Klicke auf „Prüfen“.','warn');return;}
+    say('Nummer '+(i+1)+' zeigt auf: <b>'+REG[task.order[i]].name+'</b>. '+REG[task.order[i]].txt,'warn');return;
+  }
+  if(lv==='2'){
+    const s=task.shown;
+    if(hint===1){say('Gewichte: ×1, ×3, ×1, ×3 … Die erste Ziffer ist '+s[0]+' × 1 = '+(+s[0])+', die zweite '+s[1]+' × 3 = '+(+s[1]*3)+'.','warn');return;}
+    const sum=[...s].reduce((a,c,i)=>a+(+c)*(i%2?3:1),0);
+    say('Die Summe ist <b>'+sum+'</b>. Wie viel fehlt bis '+(Math.ceil(sum/10)*10)+'?','warn');return;
+  }
+  say(hint===1?'Denke an den Unterschied: Ein Barcode hat nur Striche nebeneinander, ein QR-Code hat Zeilen und Spalten.':'Ab jetzt siehst du nach dem Prüfen bei falschen Antworten eine Erklärung.','warn');
+}
+function updateCount(){
+  if(!['1','2','3'].includes(lv))return;
+  const k=done[lv];$('qCount').textContent=k;
+  $('qDots').innerHTML=Array.from({length:Math.max(10,k)},(_,i)=>'<span class="'+(i<k?'done':'')+'"></span>').join('');
+  [1,2,3].forEach(n=>$('qSm'+n).textContent='Übung '+n+(done[n]?' · '+done[n]+' ✓':''));
+}
+$('qCheck').addEventListener('click',check);
+$('qHint').addEventListener('click',doHint);
+$('qNew').addEventListener('click',newTask);
+$('qNext').addEventListener('click',newTask);
+show('info');
+})();
+</script>
+
+</body></html>
